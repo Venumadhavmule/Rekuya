@@ -496,7 +496,7 @@ export function BulkConciergeModal() {
           closeBulkModal();
         }
       }}
-      className="invisible fixed inset-0 z-50 flex items-center justify-center bg-[#18120E]/75 p-4 opacity-0 backdrop-blur-[2px]"
+      className="invisible fixed inset-0 z-50 flex items-center justify-center bg-[#18120E]/78 p-4 opacity-0"
     >
       <div
         ref={dialogRef}

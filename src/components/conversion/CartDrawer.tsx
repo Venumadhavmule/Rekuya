@@ -197,7 +197,7 @@ export function CartDrawer() {
           closeCart();
         }
       }}
-      className="invisible fixed inset-0 z-50 flex justify-end bg-[#18120E]/65 opacity-0 backdrop-blur-[2px]"
+      className="invisible fixed inset-0 z-50 flex justify-end bg-[#18120E]/74 opacity-0"
     >
       <div
         ref={panelRef}

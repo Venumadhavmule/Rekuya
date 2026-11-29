@@ -1,89 +1,44 @@
 "use client";
 
-import React, { useId, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { ArrowRight, Flame } from "lucide-react";
 import { CRAFT_ACTS, type CraftActSpec } from "@/data/craft-steps";
 import { AtreyapuramSeal } from "@/components/brand/RekuyaIdentity";
+import { CraftRoll3DCanvas } from "@/components/sections/CraftRoll3DCanvas";
 import { gsap, ScrollTrigger, SILK_EASE, useGSAP } from "@/lib/gsap";
+import { scrollToSectionById } from "@/lib/scroll";
 
 const ACT_PROGRESS_BOUNDS = [0, 0.16, 0.32, 0.5, 0.65, 0.82] as const;
 
-interface NutSpec {
-  id: number;
-  left: string;
-  top: string;
-  kind: "cashew" | "pista" | "almond" | "jaggery";
-  size: number;
-  baseRot: number;
-}
-
-const NUT_PARTICLES: readonly NutSpec[] = [
-  { id: 1, left: "34%", top: "36%", kind: "cashew", size: 14, baseRot: -18 },
-  { id: 2, left: "44%", top: "33%", kind: "pista", size: 11, baseRot: 22 },
-  { id: 3, left: "55%", top: "35%", kind: "almond", size: 13, baseRot: -10 },
-  { id: 4, left: "63%", top: "39%", kind: "jaggery", size: 8, baseRot: 15 },
-  { id: 5, left: "39%", top: "44%", kind: "pista", size: 10, baseRot: -25 },
-  { id: 6, left: "49%", top: "42%", kind: "cashew", size: 15, baseRot: 12 },
-  { id: 7, left: "59%", top: "45%", kind: "jaggery", size: 9, baseRot: -30 },
-  { id: 8, left: "35%", top: "51%", kind: "almond", size: 13, baseRot: 28 },
-  { id: 9, left: "46%", top: "50%", kind: "jaggery", size: 8, baseRot: 5 },
-  { id: 10, left: "54%", top: "52%", kind: "cashew", size: 14, baseRot: -14 },
-  { id: 11, left: "64%", top: "51%", kind: "pista", size: 11, baseRot: 32 },
-  { id: 12, left: "41%", top: "58%", kind: "almond", size: 12, baseRot: -22 },
-  { id: 13, left: "51%", top: "59%", kind: "pista", size: 10, baseRot: 18 },
-  { id: 14, left: "60%", top: "58%", kind: "cashew", size: 13, baseRot: -8 },
-  { id: 15, left: "45%", top: "63%", kind: "jaggery", size: 9, baseRot: 20 },
-  { id: 16, left: "56%", top: "63%", kind: "almond", size: 12, baseRot: -16 },
-  { id: 17, left: "38%", top: "47%", kind: "jaggery", size: 7, baseRot: 10 },
-  { id: 18, left: "52%", top: "47%", kind: "pista", size: 9, baseRot: -19 },
-];
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 function subscribeReducedMotion(callback: () => void): () => void {
-  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  mq.addEventListener("change", callback);
-  return () => mq.removeEventListener("change", callback);
+  if (typeof window === "undefined") return () => {};
+  const mql = window.matchMedia(REDUCED_MOTION_QUERY);
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
 }
 
 function getReducedMotionSnapshot(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof window === "undefined") return false;
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
 function getReducedMotionServerSnapshot(): boolean {
   return false;
 }
 
-function getOffsetCenterInAncestor(
-  el: HTMLElement,
-  ancestor: HTMLElement
-): { cx: number; cy: number; w: number; h: number } {
-  let left = 0;
-  let top = 0;
-  let cur: HTMLElement | null = el;
-
-  while (cur && cur !== ancestor) {
-    left += cur.offsetLeft;
-    top += cur.offsetTop;
-    cur = cur.offsetParent as HTMLElement | null;
-  }
-
-  return {
-    cx: left + el.offsetWidth / 2,
-    cy: top + el.offsetHeight / 2,
-    w: el.offsetWidth,
-    h: el.offsetHeight,
-  };
-}
-
 function resolveActIndex(progress: number): number {
   for (let i = ACT_PROGRESS_BOUNDS.length - 1; i >= 0; i--) {
-    if (progress >= ACT_PROGRESS_BOUNDS[i]) return i;
+    if (progress >= ACT_PROGRESS_BOUNDS[i] - 0.005) {
+      return i;
+    }
   }
   return 0;
 }
 
 export function CraftSequenceSection() {
-  const uid = useId().replace(/:/g, "");
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
@@ -93,159 +48,149 @@ export function CraftSequenceSection() {
   const ingredientPillRef = useRef<HTMLSpanElement>(null);
   const lastActIdxRef = useRef<number>(0);
 
+  // Imperative Three.js roll scrub refs (zero React re-renders during scroll)
+  const roll3DProgressRef = useRef<number>(0);
+  const roll3DActiveRef = useRef<boolean>(false);
+  const render3DFnRef = useRef<(() => void) | null>(null);
+  const [webglFallback, setWebglFallback] = useState(false);
+
   const isReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
     getReducedMotionServerSnapshot
   );
-  const [activeReducedStep, setActiveReducedStep] = useState(1);
+  const [activeReducedStep, setActiveReducedStep] = useState<number>(1);
+
+  const handleRegisterRender = useCallback((fn: () => void) => {
+    render3DFnRef.current = fn;
+  }, []);
+
+  const handleWebglFallback = useCallback(() => {
+    setWebglFallback(true);
+  }, []);
+
+  const syncActReadout = (actIdx: number) => {
+    const act = CRAFT_ACTS[actIdx];
+    if (!act) return;
+
+    if (stepCounterRef.current) {
+      stepCounterRef.current.textContent = `STEP ${act.code} / 06`;
+    }
+    if (ingredientPillRef.current) {
+      ingredientPillRef.current.textContent = act.ingredientMeter;
+    }
+
+    const scopeEl = sectionRef.current;
+    if (!scopeEl) return;
+
+    const stepButtons = scopeEl.querySelectorAll<HTMLElement>(
+      "[data-craft-step-btn]"
+    );
+    stepButtons.forEach((btn) => {
+      const btnStep = Number(btn.dataset.craftStepBtn);
+      btn.setAttribute(
+        "data-active",
+        btnStep === act.stepNumber ? "true" : "false"
+      );
+    });
+  };
 
   const { contextSafe } = useGSAP(
     () => {
       if (isReducedMotion) {
-        requestAnimationFrame(() => ScrollTrigger.refresh());
         return;
       }
+
+      const sectionEl = sectionRef.current;
+      const stageEl = stageRef.current;
+      const cameraEl = cameraRef.current;
+      const rollEl = rollRef.current;
+      const slot10El = slot10Ref.current;
+
+      if (!sectionEl || !stageEl || !cameraEl || !rollEl || !slot10El) return;
+
+      // Transform-invariant center delta from Roll #10 center to Slot #10 center
+      const computeSlot10Delta = () => {
+        const rollCx = rollEl.offsetLeft + rollEl.offsetWidth / 2;
+        const rollCy = rollEl.offsetTop + rollEl.offsetHeight / 2;
+        const slotCx = slot10El.offsetLeft + slot10El.offsetWidth / 2;
+        const slotCy = slot10El.offsetTop + slot10El.offsetHeight / 2;
+        return {
+          x: slotCx - rollCx,
+          y: slotCy - rollCy,
+        };
+      };
 
       const mm = gsap.matchMedia();
 
       const setupPinnedTimeline = (isDesktop: boolean) => {
-        const stageEl = stageRef.current;
-        const cameraEl = cameraRef.current;
-        const rollEl = rollRef.current;
-        const slot10El = slot10Ref.current;
-        if (!stageEl || !cameraEl || !rollEl || !slot10El) return;
-
-        const computeSlot10Delta = () => {
-          const rollBox = getOffsetCenterInAncestor(rollEl, cameraEl);
-          const slotBox = getOffsetCenterInAncestor(slot10El, cameraEl);
-          return {
-            x: slotBox.cx - rollBox.cx,
-            y: slotBox.cy - rollBox.cy,
-            // Roll rotates 90deg clockwise from horizontal cylinder into vertical cavity
-            scaleX: rollBox.w > 0 ? (slotBox.h * 0.9) / rollBox.w : 0.41,
-            scaleY: rollBox.h > 0 ? (slotBox.w * 0.84) / rollBox.h : 0.62,
-          };
-        };
-
-        const syncActReadout = (actIdx: number) => {
-          const act = CRAFT_ACTS[actIdx] ?? CRAFT_ACTS[0];
-          if (stepCounterRef.current) {
-            stepCounterRef.current.textContent = `STEP ${act.code} / 06`;
-          }
-          if (ingredientPillRef.current) {
-            ingredientPillRef.current.textContent = act.ingredientMeter;
-          }
-          const railButtons = gsap.utils.toArray<HTMLElement>(
-            "[data-craft-step-btn]",
-            sectionRef.current
-          );
-          railButtons.forEach((btn, i) => {
-            btn.setAttribute("data-active", i === actIdx ? "true" : "false");
-          });
-        };
-
         lastActIdxRef.current = 0;
         syncActReadout(0);
 
-        // Pre-paint deterministic initial states (zero FOUC or leaked later acts)
+        // Initial deterministic states before scrub starts (zero FOUC, strictly photorealistic layers)
         gsap.set("[data-craft-bg-warmth]", { autoAlpha: 0 });
-        gsap.set("[data-craft-kunda-group]", {
+        gsap.set('[data-craft-copy="1"]', { autoAlpha: 1, y: 0 });
+        gsap.set(
+          '[data-craft-copy="2"], [data-craft-copy="3"], [data-craft-copy="4"], [data-craft-copy="5"], [data-craft-copy="6"]',
+          { autoAlpha: 0, y: 18 }
+        );
+
+        // Act 1: Fire Kunda visible, Batter Wipe starts clipped left
+        gsap.set("[data-craft-act1-wrap]", { autoAlpha: 1, scale: 1 });
+        gsap.set("[data-craft-fire-photo]", { scale: 1.04 });
+        gsap.set("[data-craft-batter-wipe]", {
+          clipPath: "inset(0 100% 0 0)",
           autoAlpha: 1,
-          yPercent: 0,
-          scale: 1,
-        });
-        gsap.set("[data-craft-ember-glow]", { scale: 0.85, autoAlpha: 0.45 });
-        gsap.set("[data-craft-heat-waves]", { y: 12, autoAlpha: 0 });
-        gsap.set("[data-craft-cloth-wiper]", {
-          xPercent: -68,
-          y: 16,
-          rotation: -18,
-          autoAlpha: 0,
-        });
-        gsap.set("[data-craft-batter-film]", {
-          clipPath: "circle(0% at 50% 50%)",
-          autoAlpha: 0,
         });
 
-        gsap.set("[data-craft-work-surface]", { scale: 0.92, autoAlpha: 0 });
-        gsap.set("[data-craft-reku-1]", {
-          y: 0,
-          rotationX: 0,
-          scale: 1,
+        // Act 2: Real Peel Photo
+        gsap.set("[data-craft-act2-peel]", {
           autoAlpha: 0,
+          scale: 1.06,
+          yPercent: 4,
         });
-        gsap.set("[data-craft-reku-1-curl]", {
-          scale: 0.95,
-          rotationX: 0,
-          autoAlpha: 0,
-        });
-        gsap.set("[data-craft-ghee-drops]", {
-          y: -46,
-          scale: 0.65,
-          autoAlpha: 0,
-        });
-        gsap.set("[data-craft-ghee-sheen]", {
+
+        // Act 3 & 4: Real Molten Ghee + Nuts Bed & Translucent 2nd Reku Veil
+        gsap.set("[data-craft-slate-stage]", { autoAlpha: 0, scale: 0.96 });
+        gsap.set("[data-craft-ghee-bed]", { autoAlpha: 1, scale: 1.02 });
+        gsap.set("[data-craft-ghee-shimmer]", {
           clipPath: "inset(0 100% 0 0)",
           autoAlpha: 0,
         });
-        gsap.set("[data-craft-ghee-photo]", {
-          clipPath: "circle(0% at 50% 50%)",
-          autoAlpha: 0,
-        });
-        gsap.set("[data-craft-jaggery-dust]", { scale: 0.72, autoAlpha: 0 });
-        gsap.set("[data-craft-nut]", { y: -56, scale: 0.4, autoAlpha: 0 });
-        gsap.set("[data-craft-reku-2]", {
-          y: -90,
-          rotationX: 18,
-          scale: 1.05,
+        gsap.set("[data-craft-reku-2-veil]", {
+          yPercent: -22,
+          rotationX: 14,
+          scale: 1.04,
           autoAlpha: 0,
         });
         gsap.set("[data-craft-ghee-kiss-2]", {
           clipPath: "circle(0% at 50% 50%)",
           autoAlpha: 0,
         });
-        gsap.set("[data-craft-flap-left]", {
-          transformOrigin: "left center",
-          scaleX: 0,
-          rotationY: -70,
-          autoAlpha: 0,
-        });
-        gsap.set("[data-craft-flap-right]", {
-          transformOrigin: "right center",
-          scaleX: 0,
-          rotationY: 70,
-          autoAlpha: 0,
-        });
-        gsap.set("[data-craft-parcel-flat]", {
-          clipPath: "inset(0 0 0% 0)",
-          yPercent: 0,
-          scaleY: 1,
-          autoAlpha: 1,
-        });
+
+        // Act 5: Three.js 3D Folding & Rolling Sheet + Photographic Roll Transition
+        gsap.set("[data-craft-3d-stage]", { autoAlpha: 0, scale: 0.96 });
         gsap.set(rollEl, {
           x: 0,
-          y: 34,
-          scaleX: 0.92,
-          scaleY: 0.55,
-          rotation: 0,
-          rotationX: -24,
+          y: 0,
+          scale: 1.85,
+          rotation: -90,
           autoAlpha: 0,
         });
-        gsap.set("[data-craft-roll-sheen]", { xPercent: -45, autoAlpha: 0 });
 
+        // Act 6: Open 9/10 Keepsake Box + Slot 10 Glow + Seal + Final CTA
         gsap.set(cameraEl, { scale: 1, yPercent: 0 });
-        gsap.set("[data-craft-gift-box]", { scale: 0.92, y: 20, autoAlpha: 0 });
-        gsap.set("[data-craft-slot-pulse]", { autoAlpha: 0.95, scale: 1 });
+        gsap.set("[data-craft-gift-box]", { scale: 0.92, y: 18, autoAlpha: 0 });
+        gsap.set("[data-craft-slot-pulse]", { autoAlpha: 0.92, scale: 1 });
         gsap.set("[data-craft-batch-seal]", {
-          scale: 1.4,
-          rotation: -12,
+          scale: 1.35,
+          rotation: -10,
           autoAlpha: 0,
         });
-        gsap.set("[data-craft-final-cta]", { y: 16, autoAlpha: 0 });
+        gsap.set("[data-craft-final-cta]", { y: 14, autoAlpha: 0 });
 
-        gsap.set("[data-craft-copy]", { autoAlpha: 0, y: 16 });
-        gsap.set('[data-craft-copy="1"]', { autoAlpha: 1, y: 0 });
+        roll3DProgressRef.current = 0;
+        roll3DActiveRef.current = false;
 
         const railFillVarsFrom = isDesktop
           ? { scaleY: 0, scaleX: 1, transformOrigin: "top center" }
@@ -256,6 +201,8 @@ export function CraftSequenceSection() {
           duration: 10,
           ease: "none",
         };
+
+        const roll3DState = { progress: 0 };
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -279,7 +226,7 @@ export function CraftSequenceSection() {
           },
         });
 
-        // Continuous progress rail spanning 0 -> 10s
+        // Continuous Progress Rail spanning 0 -> 10s
         tl.fromTo(
           "[data-craft-rail-fill]",
           railFillVarsFrom,
@@ -289,64 +236,32 @@ export function CraftSequenceSection() {
 
         // ============================================================
         // ACT 1: "kunda" (0.00 -> 1.60 | 0%–16%)
+        // Wood-fired Kunda -> Real artisan cloth wipe leaving wet lacy Reku
         // ============================================================
         tl.addLabel("kunda", 0)
           .to(
-            "[data-craft-ember-glow]",
-            { scale: 1.12, autoAlpha: 1, duration: 0.75, ease: "sine.inOut" },
-            0.05
+            "[data-craft-fire-photo]",
+            { scale: 1, duration: 1.4, ease: "sine.out" },
+            0
           )
           .to(
-            "[data-craft-heat-waves]",
+            "[data-craft-batter-wipe]",
             {
-              y: -10,
-              autoAlpha: 0.85,
-              stagger: 0.12,
-              duration: 0.65,
-              ease: "sine.out",
-            },
-            0.15
-          )
-          .to(
-            "[data-craft-cloth-wiper]",
-            {
-              xPercent: 65,
-              y: -6,
-              rotation: 16,
-              autoAlpha: 1,
-              duration: 0.7,
+              clipPath: "inset(0 0% 0 0)",
+              duration: 1.15,
               ease: "power2.inOut",
             },
-            0.35
-          )
-          .to(
-            "[data-craft-cloth-wiper]",
-            {
-              autoAlpha: 0,
-              y: 12,
-              duration: 0.3,
-              ease: "power2.in",
-            },
-            1.05
-          )
-          .to(
-            "[data-craft-batter-film]",
-            {
-              clipPath: "circle(52% at 50% 50%)",
-              autoAlpha: 0.96,
-              duration: 0.8,
-              ease: SILK_EASE,
-            },
-            0.48
+            0.32
           );
 
         // ============================================================
         // ACT 2: "peel" (1.60 -> 3.20 | 16%–32%)
+        // Real hand peeling translucent Reku -> settles on dark slate
         // ============================================================
         tl.addLabel("peel", 1.6)
           .to(
             '[data-craft-copy="1"]',
-            { autoAlpha: 0, y: -14, duration: 0.25, ease: "power2.in" },
+            { autoAlpha: 0, y: -14, duration: 0.24, ease: "power2.in" },
             1.6
           )
           .to(
@@ -355,78 +270,46 @@ export function CraftSequenceSection() {
             1.72
           )
           .to(
-            "[data-craft-reku-1-curl]",
-            {
-              scale: 1.03,
-              rotationX: 14,
-              autoAlpha: 1,
-              duration: 0.45,
-              ease: "power2.out",
-            },
+            "[data-craft-act1-wrap]",
+            { autoAlpha: 0, scale: 0.96, duration: 0.45, ease: "power2.inOut" },
             1.65
           )
           .to(
-            "[data-craft-reku-1]",
+            "[data-craft-act2-peel]",
             {
-              y: -36,
-              rotationX: 16,
-              scale: 1.04,
               autoAlpha: 1,
-              duration: 0.5,
+              scale: 1,
+              yPercent: 0,
+              duration: 0.65,
               ease: SILK_EASE,
             },
-            1.85
+            1.75
           )
           .to(
-            "[data-craft-kunda-group]",
+            "[data-craft-act2-peel]",
             {
-              yPercent: 28,
-              scale: 0.88,
+              yPercent: -4,
+              scale: 0.97,
               autoAlpha: 0,
-              duration: 0.6,
-              ease: "power2.inOut",
+              duration: 0.45,
+              ease: "power2.in",
             },
-            2.0
+            2.75
           )
           .to(
-            "[data-craft-work-surface]",
-            {
-              scale: 1,
-              autoAlpha: 1,
-              duration: 0.55,
-              ease: SILK_EASE,
-            },
-            2.15
-          )
-          .to(
-            "[data-craft-reku-1]",
-            {
-              y: 0,
-              rotationX: 0,
-              scale: 1,
-              duration: 0.6,
-              ease: SILK_EASE,
-            },
-            2.45
-          )
-          .to(
-            "[data-craft-reku-1-curl]",
-            {
-              autoAlpha: 0.25,
-              rotationX: 0,
-              scale: 1,
-              duration: 0.4,
-            },
-            2.55
+            "[data-craft-slate-stage]",
+            { autoAlpha: 1, scale: 1, duration: 0.5, ease: SILK_EASE },
+            2.75
           );
 
         // ============================================================
         // ACT 3: "fill" (3.20 -> 5.00 | 32%–50%)
+        // Full-stage macro brass spoon pouring pure cow ghee + bellam & nuts
         // ============================================================
         tl.addLabel("fill", 3.2)
           .to(
             '[data-craft-copy="2"]',
-            { autoAlpha: 0, y: -14, duration: 0.25, ease: "power2.in" },
+            { autoAlpha: 0, y: -14, duration: 0.24, ease: "power2.in" },
             3.2
           )
           .to(
@@ -440,79 +323,34 @@ export function CraftSequenceSection() {
             3.25
           )
           .to(
-            "[data-craft-ghee-drops]",
-            {
-              y: 10,
-              scale: 1.05,
-              autoAlpha: 1,
-              stagger: 0.08,
-              duration: 0.45,
-              ease: "power2.in",
-            },
-            3.35
+            "[data-craft-ghee-bed]",
+            { scale: 1, duration: 1.5, ease: "sine.out" },
+            3.25
           )
           .to(
-            "[data-craft-ghee-drops]",
+            "[data-craft-ghee-shimmer]",
             {
-              y: 22,
-              scale: 0.4,
-              autoAlpha: 0,
-              stagger: 0.06,
-              duration: 0.25,
-            },
-            3.8
-          )
-          .to(
-            "[data-craft-ghee-photo]",
-            {
-              clipPath: "circle(48% at 50% 50%)",
-              autoAlpha: 0.65,
-              duration: 0.65,
+              clipPath: "inset(0 0% 0 0)",
+              autoAlpha: 0.55,
+              duration: 0.85,
               ease: SILK_EASE,
             },
             3.5
           )
           .to(
-            "[data-craft-ghee-sheen]",
-            {
-              clipPath: "inset(0 0% 0 0)",
-              autoAlpha: 0.92,
-              duration: 0.65,
-              ease: SILK_EASE,
-            },
-            3.55
-          )
-          .to(
-            "[data-craft-jaggery-dust]",
-            {
-              scale: 1,
-              autoAlpha: 0.95,
-              duration: 0.55,
-              ease: "power2.out",
-            },
-            3.85
-          )
-          .to(
-            "[data-craft-nut]",
-            {
-              y: 0,
-              scale: 1,
-              rotation: "random(-18, 18)",
-              autoAlpha: 1,
-              stagger: { amount: 0.5, from: "random" },
-              duration: 0.55,
-              ease: "power3.out",
-            },
-            3.95
+            "[data-craft-ghee-shimmer]",
+            { autoAlpha: 0.16, duration: 0.45 },
+            4.45
           );
 
         // ============================================================
         // ACT 4: "layer" (5.00 -> 6.50 | 50%–65%)
+        // Real translucent lacy 2nd Jaya rice sheet settles over filling
         // ============================================================
         tl.addLabel("layer", 5.0)
           .to(
             '[data-craft-copy="3"]',
-            { autoAlpha: 0, y: -14, duration: 0.25, ease: "power2.in" },
+            { autoAlpha: 0, y: -14, duration: 0.24, ease: "power2.in" },
             5.0
           )
           .to(
@@ -521,22 +359,22 @@ export function CraftSequenceSection() {
             5.12
           )
           .to(
-            "[data-craft-reku-2]",
+            "[data-craft-reku-2-veil]",
             {
-              y: 0,
+              yPercent: 0,
               rotationX: 0,
               scale: 1,
-              autoAlpha: 0.9,
-              duration: 0.78,
+              autoAlpha: 0.84,
+              duration: 0.85,
               ease: SILK_EASE,
             },
-            5.15
+            5.1
           )
           .to(
             "[data-craft-ghee-kiss-2]",
             {
-              clipPath: "circle(55% at 50% 50%)",
-              autoAlpha: 0.88,
+              clipPath: "circle(58% at 50% 50%)",
+              autoAlpha: 0.65,
               duration: 0.55,
               ease: SILK_EASE,
             },
@@ -545,11 +383,12 @@ export function CraftSequenceSection() {
 
         // ============================================================
         // ACT 5: "roll" (6.50 -> 8.20 | 65%–82%)
+        // Three.js WebGL 3D hem tuck + tight spiral roll -> real photo roll
         // ============================================================
         tl.addLabel("roll", 6.5)
           .to(
             '[data-craft-copy="4"]',
-            { autoAlpha: 0, y: -14, duration: 0.25, ease: "power2.in" },
+            { autoAlpha: 0, y: -14, duration: 0.24, ease: "power2.in" },
             6.5
           )
           .to(
@@ -558,75 +397,63 @@ export function CraftSequenceSection() {
             6.62
           )
           .to(
-            "[data-craft-flap-left]",
-            {
-              scaleX: 1,
-              rotationY: 0,
-              autoAlpha: 1,
-              duration: 0.45,
-              ease: "power2.inOut",
-            },
-            6.6
+            "[data-craft-slate-stage]",
+            { autoAlpha: 0, duration: 0.42, ease: "power2.inOut" },
+            6.5
           )
           .to(
-            "[data-craft-flap-right]",
+            "[data-craft-3d-stage]",
             {
-              scaleX: 1,
-              rotationY: 0,
               autoAlpha: 1,
-              duration: 0.45,
-              ease: "power2.inOut",
+              scale: 1,
+              duration: 0.36,
+              ease: "power2.out",
+              onStart: () => {
+                roll3DActiveRef.current = true;
+                render3DFnRef.current?.();
+              },
             },
-            "<"
+            6.52
           )
           .to(
-            "[data-craft-parcel-flat]",
+            roll3DState,
             {
-              clipPath: "inset(0 0 86% 0)",
-              yPercent: -22,
-              scaleY: 0.35,
-              autoAlpha: 0,
-              duration: 0.72,
-              ease: "power2.inOut",
+              progress: 1,
+              duration: 1.38,
+              ease: "power1.inOut",
+              onUpdate: () => {
+                roll3DActiveRef.current = true;
+                roll3DProgressRef.current = roll3DState.progress;
+                render3DFnRef.current?.();
+              },
             },
-            7.05
+            6.62
           )
           .to(
             rollEl,
             {
-              y: 0,
-              scaleX: 1,
-              scaleY: 1,
-              rotationX: 0,
               autoAlpha: 1,
-              duration: 0.72,
-              ease: SILK_EASE,
+              scale: 1.95,
+              rotation: -90,
+              duration: 0.28,
+              ease: "power2.out",
             },
-            7.12
+            7.88
           )
           .to(
-            "[data-craft-roll-sheen]",
-            {
-              xPercent: 45,
-              autoAlpha: 0.85,
-              duration: 0.45,
-              ease: "sine.inOut",
-            },
-            7.5
-          )
-          .to(
-            "[data-craft-roll-sheen]",
-            { autoAlpha: 0, duration: 0.25 },
-            7.95
+            "[data-craft-3d-stage]",
+            { autoAlpha: 0, duration: 0.26, ease: "power2.in" },
+            7.94
           );
 
         // ============================================================
         // ACT 6: "box" (8.20 -> 10.00 | 82%–100%)
+        // Real Poothareku rotates into vertical cavity & locks into Slot #10
         // ============================================================
         tl.addLabel("box", 8.2)
           .to(
             '[data-craft-copy="5"]',
-            { autoAlpha: 0, y: -14, duration: 0.25, ease: "power2.in" },
+            { autoAlpha: 0, y: -14, duration: 0.24, ease: "power2.in" },
             8.2
           )
           .to(
@@ -640,28 +467,22 @@ export function CraftSequenceSection() {
             8.2
           )
           .to(
-            "[data-craft-work-surface]",
-            { autoAlpha: 0, scale: 0.94, duration: 0.45 },
-            8.2
-          )
-          .to(
             cameraEl,
-            { scale: 0.88, yPercent: -2, duration: 0.65, ease: SILK_EASE },
+            { scale: 0.9, yPercent: -1.5, duration: 0.6, ease: SILK_EASE },
             8.25
           )
           .to(
             "[data-craft-gift-box]",
-            { scale: 1, y: 0, autoAlpha: 1, duration: 0.6, ease: SILK_EASE },
-            8.3
+            { scale: 1, y: 0, autoAlpha: 1, duration: 0.56, ease: SILK_EASE },
+            8.28
           )
           .to(
             rollEl,
             {
               x: () => computeSlot10Delta().x,
               y: () => computeSlot10Delta().y,
-              scaleX: () => computeSlot10Delta().scaleX,
-              scaleY: () => computeSlot10Delta().scaleY,
-              rotation: 90,
+              scale: 1,
+              rotation: 0,
               duration: 0.68,
               ease: SILK_EASE,
             },
@@ -669,7 +490,7 @@ export function CraftSequenceSection() {
           )
           .to(
             "[data-craft-slot-pulse]",
-            { autoAlpha: 0.15, scale: 0.96, duration: 0.3 },
+            { autoAlpha: 0.14, scale: 0.96, duration: 0.3 },
             9.02
           )
           .to(
@@ -727,79 +548,68 @@ export function CraftSequenceSection() {
   });
 
   const handleClaimBoxClick = contextSafe(() => {
-    const target = document.getElementById("flavor-showcase");
-    if (!target) return;
-
-    if (
-      isReducedMotion ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const top = target.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: "auto" });
-      return;
-    }
-
-    gsap.to(window, {
-      duration: 0.95,
-      ease: SILK_EASE,
-      scrollTo: { y: target, offsetY: 80, autoKill: true },
-    });
+    scrollToSectionById("flavor-showcase", 80);
   });
 
   const reducedAct = CRAFT_ACTS[activeReducedStep - 1] ?? CRAFT_ACTS[0];
 
-  return (
-    <section
-      id="craft-sequence"
-      ref={sectionRef}
-      data-craft-section
-      aria-label="Atreyapuram Pootharekulu 6-Act Craft Sequence"
-      className="rekuya-grain-dark relative bg-[#18120E] text-[#FAF6EE]"
-    >
-      {isReducedMotion ? (
-        /* ==============================================================
-           REDUCED-MOTION FALLBACK: Unpinned Interactive 6-Step Storyboard
-           ============================================================== */
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 pt-24 pb-16 sm:px-8 sm:py-24 lg:px-12">
-          <div className="flex flex-col justify-between gap-4 border-b border-[rgba(250,246,238,0.14)] pb-6 md:flex-row md:items-end">
+  // ============================================================================
+  // REDUCED-MOTION FALLBACK: Interactive 6-Step Photorealistic Storyboard
+  // ============================================================================
+  if (isReducedMotion) {
+    return (
+      <section
+        ref={sectionRef}
+        id="craft-sequence"
+        data-craft-section
+        aria-label="How Atreyapuram Pootharekulu Is Handcrafted"
+        className="rekuya-grain-dark relative bg-[#18120E] py-16 text-[#FAF6EE] sm:py-24"
+      >
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[rgba(250,246,238,0.14)] pb-6 md:flex-row md:items-end">
             <div>
-              <p className="font-mono-stamp text-[11px] tracking-[0.22em] text-[#E3B65B] uppercase">
-                6-ACT CRAFT STORYBOARD • ATREYAPURAM
+              <p className="font-mono-stamp text-[11px] font-medium tracking-[0.22em] text-[#E3B65B] uppercase">
+                SIX-ACT ARTISANAL STORYBOARD
               </p>
-              <h2 className="font-serif-display mt-2 text-3xl font-medium tracking-[-0.02em] text-[#FAF6EE] sm:text-5xl">
-                From Heated Kunda to Keepsake Box
+              <h2 className="mt-2 font-serif-display text-[clamp(2rem,3.6vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.015em]">
+                From Heated Kunda to Final Box Slot.
               </h2>
             </div>
-            <p className="font-mono-stamp text-[11px] tracking-[0.18em] text-[#C9BCAE] uppercase">
-              STEP {reducedAct.code} / 06 • {reducedAct.ingredientMeter}
-            </p>
+
+            <button
+              type="button"
+              onClick={handleClaimBoxClick}
+              className="inline-flex cursor-pointer items-center gap-2 self-start rounded-[4px] bg-[#C8922E] px-5 py-3 text-xs font-semibold tracking-[0.04em] text-[#18120E] hover:bg-[#E3B65B]"
+            >
+              <span>Claim This Fresh Box — From ₹329</span>
+              <ArrowRight className="h-4 w-4 stroke-[1.5]" />
+            </button>
           </div>
 
           <div
             role="tablist"
             aria-label="Pootharekulu Crafting Steps"
-            className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6"
+            className="grid grid-cols-3 gap-2 sm:grid-cols-6"
           >
             {CRAFT_ACTS.map((act) => {
-              const selected = act.stepNumber === activeReducedStep;
+              const selected = activeReducedStep === act.stepNumber;
               return (
                 <button
                   key={act.code}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  aria-controls={`craft-reduced-panel-${act.code}`}
                   onClick={() => setActiveReducedStep(act.stepNumber)}
                   className={`cursor-pointer rounded-[4px] border px-3 py-2.5 text-left transition-colors ${
                     selected
                       ? "border-[#E3B65B] bg-[#241912] text-[#FAF6EE]"
-                      : "border-[rgba(250,246,238,0.14)] bg-[#18120E] text-[#C9BCAE] hover:border-[rgba(200,146,46,0.45)]"
+                      : "border-[rgba(250,246,238,0.14)] bg-[#18120E] text-[#C9BCAE] hover:border-[rgba(200,146,46,0.4)]"
                   }`}
                 >
-                  <span className="font-mono-stamp block text-[10px] tracking-[0.2em] text-[#E3B65B]">
-                    {act.code}
+                  <span className="block font-mono-stamp text-[10px] tracking-[0.2em] text-[#E3B65B]">
+                    STEP {act.code}
                   </span>
-                  <span className="mt-0.5 block text-xs font-medium">
+                  <span className="mt-1 block text-xs font-medium">
                     {act.shortTitle}
                   </span>
                 </button>
@@ -808,123 +618,167 @@ export function CraftSequenceSection() {
           </div>
 
           <div
-            id={`craft-reduced-panel-${reducedAct.code}`}
             role="tabpanel"
-            className="mt-8 grid grid-cols-1 items-center gap-8 rounded-[4px] border border-[rgba(200,146,46,0.28)] bg-[#241912]/70 p-5 sm:p-8 lg:grid-cols-12"
+            className="mt-6 grid grid-cols-1 items-center gap-8 rounded-[4px] border border-[rgba(200,146,46,0.28)] bg-[#241912] p-6 lg:grid-cols-12 lg:p-10"
           >
-            <div className="lg:col-span-6">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.3)] bg-[#18120E]">
-                {activeReducedStep <= 2 && (
-                  <Image
-                    src="/images/craft-kunda-hands.png"
-                    alt="Atreyapuram artisan lifting a freshly formed rice sheet off the heated inverted kunda"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 45vw"
-                    className="object-cover"
-                  />
-                )}
-                {activeReducedStep >= 3 && activeReducedStep <= 5 && (
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(250,246,238,0.14)] bg-[#18120E] lg:col-span-6">
+              {activeReducedStep === 1 && (
+                <Image
+                  src="/images/craft/act1-batter-wipe.png"
+                  alt="Artisan wiping wet Jaya rice batter across heated earthen Kunda"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              )}
+              {activeReducedStep === 2 && (
+                <Image
+                  src="/images/craft-kunda-hands.png"
+                  alt="Atreyapuram artisan lifting a paper-thin reku sheet off the inverted earthen kunda"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              )}
+              {activeReducedStep === 3 && (
+                <Image
+                  src="/images/craft-ghee-drizzle.png"
+                  alt="Molten cow ghee poured from brass spoon onto reku sheet with jaggery and nuts"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              )}
+              {activeReducedStep === 4 && (
+                <div className="relative h-full w-full">
                   <Image
                     src="/images/craft-ghee-drizzle.png"
-                    alt="Molten cow ghee poured over crisp rice parchment with Konaseema jaggery and dry fruits"
+                    alt="First ghee and dry fruit layer"
                     fill
-                    sizes="(max-width: 1024px) 100vw, 45vw"
-                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover opacity-55"
                   />
-                )}
-                {activeReducedStep === 6 && (
-                  <div className="relative h-full w-full bg-[#EAE0CE]">
+                  <Image
+                    src="/images/craft/reku-sheet-texture.png"
+                    alt="Second translucent Jaya rice sheet layered on top"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover opacity-75 mix-blend-screen"
+                  />
+                </div>
+              )}
+              {activeReducedStep === 5 && (
+                <Image
+                  src="/images/flavors/03-dry-fruit.png"
+                  alt="Hand-rolled crisp Atreyapuram Poothareku cylinder packed with dry fruits"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              )}
+              {activeReducedStep === 6 && (
+                <>
+                  <Image
+                    src="/images/box-nine-of-ten-open.png"
+                    alt="Open REKUYA keepsake gift box with final slot filled"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-contain"
+                  />
+                  <div
+                    style={{
+                      left: "70.3%",
+                      top: "51.2%",
+                      width: "8.5%",
+                      height: "26.8%",
+                    }}
+                    className="absolute flex items-center justify-center"
+                  >
                     <Image
-                      src="/images/box-nine-of-ten-open.png"
-                      alt="Open REKUYA keepsake gift box with nine cushioned Pootharekulu rolls and final tenth slot completed"
+                      src="/images/craft/roll-slot10-real.png"
+                      alt=""
                       fill
-                      sizes="(max-width: 1024px) 100vw, 45vw"
+                      sizes="80px"
                       className="object-contain"
                     />
-                    <div
-                      style={{
-                        left: "70.3%",
-                        top: "51.2%",
-                        width: "8.5%",
-                        height: "26.8%",
-                      }}
-                      className="absolute flex items-center justify-center rounded-[2px] border border-[#E3B65B] bg-gradient-to-b from-[#F5E6C8] via-[#E8CCA0] to-[#DFBD88] shadow-inner"
-                    >
-                      <span className="font-mono-stamp rotate-90 text-[8px] tracking-[0.14em] text-[#231710] uppercase">
-                        10/10
-                      </span>
-                    </div>
-                    <div
-                      style={{
-                        left: "4%",
-                        top: "28%",
-                        width: "18%",
-                        height: "40%",
-                      }}
-                      className="absolute flex items-center justify-center"
-                    >
-                      <AtreyapuramSeal
-                        tone="gold"
-                        topText="REKUYA • BATCH FRESH"
-                        bottomText="10 / 10 COMPLETE"
-                        className="h-full max-h-24 w-full max-w-24"
-                      />
-                    </div>
                   </div>
-                )}
-              </div>
+                  <div
+                    style={{
+                      left: "4%",
+                      top: "28%",
+                      width: "18%",
+                      height: "40%",
+                    }}
+                    className="absolute flex items-center justify-center"
+                  >
+                    <AtreyapuramSeal
+                      tone="gold"
+                      topText="REKUYA • BATCH FRESH"
+                      bottomText="10 / 10 COMPLETE"
+                      className="h-full max-h-24 w-full max-w-24"
+                    />
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="lg:col-span-6">
               <p className="font-mono-stamp text-[11px] tracking-[0.22em] text-[#E3B65B] uppercase">
                 {reducedAct.eyebrow}
               </p>
-              <h3 className="font-serif-display mt-3 text-3xl font-medium tracking-[-0.02em] text-[#FAF6EE] sm:text-4xl">
+              <h3 className="mt-3 font-serif-display text-3xl font-medium sm:text-4xl">
                 {reducedAct.title}
               </h3>
-              <p className="mt-3 text-base leading-[1.65] text-[#C9BCAE]">
+              <p className="mt-4 text-base leading-[1.7] text-[#C9BCAE]">
                 {reducedAct.description}
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={handleClaimBoxClick}
-                  className="inline-flex cursor-pointer items-center gap-2.5 rounded-[4px] bg-[#C8922E] px-6 py-3.5 text-sm font-semibold tracking-[0.04em] text-[#18120E] transition-colors hover:bg-[#E3B65B]"
-                >
-                  <span>Claim This Fresh Box — From ₹329</span>
-                  <ArrowRight className="h-4 w-4 stroke-[1.75]" />
-                </button>
-              </div>
+              <p className="mt-5 inline-flex items-center gap-2 rounded-[2px] border border-[rgba(200,146,46,0.34)] bg-[#18120E] px-3 py-1.5 font-mono-stamp text-[10px] tracking-[0.18em] text-[#E3B65B] uppercase">
+                <Flame className="h-3.5 w-3.5 stroke-[1.5]" />
+                {reducedAct.ingredientMeter}
+              </p>
             </div>
           </div>
         </div>
-      ) : (
-        /* ==============================================================
-           PINNED 100svh 6-ACT CHOREOGRAPHED CRAFT STAGE
-           ============================================================== */
-        <div
-          ref={stageRef}
-          data-craft-stage
-          className="relative h-[100svh] max-h-[100svh] min-h-[580px] w-full overflow-hidden bg-[#18120E] pt-20"
-        >
-          {/* Child Warmth Backdrop (NEVER animate pinned stageRef itself) */}
-          <div
-            data-craft-bg-warmth
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(75% 70% at 38% 48%, rgba(168, 106, 61, 0.24) 0%, rgba(36, 25, 18, 0.92) 56%, rgba(24, 18, 14, 1) 100%)",
-            }}
-          />
+      </section>
+    );
+  }
 
-          <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col justify-between px-4 pb-4 sm:px-8 sm:pb-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-12 lg:pb-6">
-            {/* TOP / LEFT (48% inner height mobile, 7 cols desktop): Unified 4:3 Craft Stage */}
-            <div className="flex h-[48%] min-h-[190px] items-center justify-center py-1 lg:col-span-7 lg:h-full lg:py-0">
+  // ============================================================================
+  // FULL SCRUBBED SCROLL-CHOREOGRAPHED 6-ACT MASTER STAGE
+  // ============================================================================
+  return (
+    <section
+      ref={sectionRef}
+      id="craft-sequence"
+      data-craft-section
+      aria-label="Interactive Pootharekulu Crafting Sequence"
+      className="relative bg-[#18120E] text-[#FAF6EE]"
+    >
+      {/* Pinned 100svh Stage — NEVER animated directly; children only */}
+      <div
+        ref={stageRef}
+        data-craft-stage
+        className="rekuya-grain-dark relative flex h-[100svh] min-h-[580px] max-h-[100svh] w-full flex-col overflow-hidden bg-[#18120E] pt-20"
+      >
+        {/* Warmth Backdrop Transition (#18120E -> #241912) */}
+        <div
+          data-craft-bg-warmth
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(75% 70% at 52% 48%, rgba(84, 52, 30, 0.44) 0%, rgba(36, 25, 18, 0.92) 56%, rgba(24, 18, 14, 1) 100%)",
+          }}
+        />
+
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-1 flex-col justify-between px-4 pb-4 sm:px-8 sm:pb-6 lg:justify-center lg:px-12 lg:pb-8">
+          <div className="flex h-full flex-col justify-between gap-3 lg:grid lg:h-auto lg:grid-cols-12 lg:items-center lg:gap-10">
+            {/* TOP / LEFT (48% inner height mobile, 7 cols desktop): Photorealistic + Three.js 4:3 Stage */}
+            <div className="flex h-[48%] items-center justify-center lg:col-span-7 lg:h-auto">
               <div
                 data-craft-canvas-wrap
                 style={{ perspective: "1200px" }}
-                className="relative aspect-[4/3] w-[min(100%,calc(38svh*1.3333))] lg:w-[min(100%,590px,calc(70svh*1.3333))]"
+                className="relative aspect-[4/3] w-[min(100%,calc(38svh*1.3333))] lg:w-[min(100%,610px,calc(70svh*1.3333))]"
               >
                 <div
                   ref={cameraRef}
@@ -932,148 +786,159 @@ export function CraftSequenceSection() {
                   style={{ transformStyle: "preserve-3d" }}
                   className="relative h-full w-full will-change-transform"
                 >
-                  {/* ACT 1 & 2: Heated Inverted Kunda + Ember + Cotton Cloth + Batter Film */}
+                  {/* ========================================================
+                      ACT 1: Authentic Wood-Fired Inverted Kunda + Cloth Batter Wipe
+                     ======================================================== */}
                   <div
-                    data-craft-kunda-group
-                    className="absolute inset-0 z-20 flex items-center justify-center"
+                    data-craft-act1-wrap
+                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#140E0B] shadow-[0_24px_56px_rgba(0,0,0,0.65)]"
                   >
-                    {/* Subtle Photographic Kunda Artisan Backing */}
                     <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-[6%] overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.24)] opacity-45"
+                      data-craft-fire-photo
+                      className="relative h-full w-full will-change-transform"
                     >
                       <Image
-                        src="/images/craft-kunda-hands.png"
-                        alt=""
+                        src="/images/craft/act1-kunda-fire.png"
+                        alt="Wood-fired inverted earthen terracotta kunda pot heated over glowing embers with gentle steam"
                         fill
-                        sizes="(max-width: 1024px) 90vw, 590px"
+                        sizes="(max-width: 1024px) 92vw, 610px"
                         className="object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#18120E] via-[#18120E]/45 to-[#18120E]/65" />
                     </div>
 
-                    {/* Radial Wood-Ember Glow */}
+                    {/* Matching-angle Batter Cloth Wipe Photo Reveal */}
                     <div
-                      data-craft-ember-glow
-                      aria-hidden="true"
-                      className="pointer-events-none absolute bottom-[12%] h-[42%] w-[64%] rounded-full"
-                      style={{
-                        background:
-                          "radial-gradient(circle, rgba(227,138,46,0.62) 0%, rgba(139,30,36,0.34) 48%, rgba(24,18,14,0) 76%)",
-                      }}
-                    />
-
-                    {/* Rising Heat Waves */}
-                    <svg
-                      viewBox="0 0 360 120"
-                      className="pointer-events-none absolute bottom-[22%] w-[62%] overflow-visible"
-                      aria-hidden="true"
+                      data-craft-batter-wipe
+                      className="absolute inset-0 will-change-transform"
                     >
-                      <path
-                        data-craft-heat-waves
-                        d="M70 90 Q86 65 72 40 T76 5"
-                        fill="none"
-                        stroke="#E3B65B"
-                        strokeOpacity="0.55"
-                        strokeWidth="2"
-                        strokeLinecap="round"
+                      <Image
+                        src="/images/craft/act1-batter-wipe.png"
+                        alt="Artisan hand sweeping folded cotton cloth across the heated kunda leaving a translucent Jaya rice reku sheet"
+                        fill
+                        sizes="(max-width: 1024px) 92vw, 610px"
+                        className="object-cover"
                       />
-                      <path
-                        data-craft-heat-waves
-                        d="M180 96 Q198 68 180 42 T184 2"
-                        fill="none"
-                        stroke="#E3B65B"
-                        strokeOpacity="0.7"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        data-craft-heat-waves
-                        d="M290 90 Q274 65 288 40 T284 5"
-                        fill="none"
-                        stroke="#E3B65B"
-                        strokeOpacity="0.55"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    </div>
 
-                    {/* Inverted Terracotta Earthen Kunda Dome */}
-                    <svg
-                      data-craft-kunda-dome
-                      viewBox="0 0 400 280"
-                      className="relative z-10 w-[76%]"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <radialGradient
-                          id={`kunda-clay-${uid}`}
-                          cx="50%"
-                          cy="36%"
-                          r="62%"
-                        >
-                          <stop offset="0%" stopColor="#9C5738" />
-                          <stop offset="58%" stopColor="#5D2E1C" />
-                          <stop offset="100%" stopColor="#2A150E" />
-                        </radialGradient>
-                      </defs>
-                      <ellipse
-                        cx="200"
-                        cy="228"
-                        rx="156"
-                        ry="24"
-                        fill="#120C09"
-                        fillOpacity="0.78"
-                      />
-                      <path
-                        d="M 54 218 C 58 100 120 48 200 48 C 280 48 342 100 346 218 Z"
-                        fill={`url(#kunda-clay-${uid})`}
-                        stroke="rgba(227,182,91,0.35)"
-                        strokeWidth="1.5"
-                      />
-                      <ellipse
-                        cx="200"
-                        cy="218"
-                        rx="148"
-                        ry="22"
-                        fill="#3B1D13"
-                        stroke="#C8922E"
-                        strokeOpacity="0.4"
-                        strokeWidth="1.2"
-                      />
-                    </svg>
-
-                    {/* Translucent Jaya Rice Batter Film over Kunda Dome */}
                     <div
-                      data-craft-batter-film
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-[21%] z-20 aspect-square w-[43%] rounded-full border border-[#FAF6EE]/50 shadow-[0_0_24px_rgba(250,246,238,0.18)]"
-                      style={{
-                        background:
-                          "radial-gradient(circle at 42% 38%, rgba(255,252,246,0.74) 0%, rgba(243,235,220,0.52) 62%, rgba(234,224,206,0.22) 100%)",
-                      }}
-                    />
-
-                    {/* Folded Cotton Cloth Wiper */}
-                    <div
-                      data-craft-cloth-wiper
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-[28%] z-30 h-[15%] w-[24%] rounded-[4px] border border-[#FAF6EE]/70 bg-gradient-to-br from-[#FAF6EE] to-[#D8CBB8] shadow-lg"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#18120E]/55 via-transparent to-[#18120E]/20"
                     />
                   </div>
 
-                  {/* ACT 2–5: Dark Marble & Antique Brass Rolling Surface */}
+                  {/* ========================================================
+                      ACT 2: Real Finger-Peeling of Translucent Reku off Kunda
+                     ======================================================== */}
                   <div
-                    data-craft-work-surface
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-[8%] z-0 rounded-[4px] border border-[rgba(200,146,46,0.32)] shadow-[0_24px_56px_rgba(0,0,0,0.65)]"
+                    data-craft-act2-peel
+                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#140E0B] shadow-[0_24px_56px_rgba(0,0,0,0.65)] will-change-transform"
+                  >
+                    <Image
+                      src="/images/craft-kunda-hands.png"
+                      alt="Master woman artisan peeling a wafer-thin translucent rice sheet off the heated earthen kunda"
+                      fill
+                      sizes="(max-width: 1024px) 92vw, 610px"
+                      className="object-cover object-[50%_58%]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#18120E]/60 via-transparent to-[#18120E]/25"
+                    />
+                  </div>
+
+                  {/* ========================================================
+                      ACT 3 & 4: Real Molten Ghee + Bellam & Nuts Bed + 2nd Translucent Sheet Veil
+                     ======================================================== */}
+                  <div
+                    data-craft-slate-stage
+                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.36)] bg-[#140E0B] shadow-[0_24px_56px_rgba(0,0,0,0.65)] will-change-transform"
+                  >
+                    <div
+                      data-craft-ghee-bed
+                      className="relative h-full w-full will-change-transform"
+                    >
+                      <Image
+                        src="/images/craft-ghee-drizzle.png"
+                        alt="Antique brass spoon pouring golden molten cow ghee onto fibrous Jaya rice parchment dusted with organic bellam and crushed nuts"
+                        fill
+                        sizes="(max-width: 1024px) 92vw, 610px"
+                        className="object-cover"
+                      />
+                    </div>
+
+                    {/* Warm Golden Cow Ghee Sheen Sweep */}
+                    <div
+                      data-craft-ghee-shimmer
+                      aria-hidden="true"
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(110deg, rgba(227,182,91,0) 0%, rgba(227,182,91,0.34) 48%, rgba(200,146,46,0.08) 100%)",
+                      }}
+                    />
+
+                    {/* ACT 4: Second Translucent Jaya Rice Sheet Gliding Over Filling */}
+                    <div
+                      data-craft-reku-2-veil
+                      aria-hidden="true"
+                      className="absolute inset-0 will-change-transform"
+                      style={{
+                        WebkitMaskImage:
+                          "radial-gradient(ellipse 46% 42% at 50% 54%, rgba(0,0,0,0.96) 44%, rgba(0,0,0,0.72) 68%, transparent 93%)",
+                        maskImage:
+                          "radial-gradient(ellipse 46% 42% at 50% 54%, rgba(0,0,0,0.96) 44%, rgba(0,0,0,0.72) 68%, transparent 93%)",
+                      }}
+                    >
+                      <Image
+                        src="/images/craft/reku-sheet-texture.png"
+                        alt=""
+                        fill
+                        sizes="(max-width: 1024px) 92vw, 610px"
+                        className="object-cover opacity-80"
+                      />
+                      <div
+                        data-craft-ghee-kiss-2
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            "radial-gradient(circle at 52% 52%, rgba(227,182,91,0.45) 0%, rgba(200,146,46,0.16) 52%, transparent 80%)",
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* ========================================================
+                      ACT 5: Three.js Real-Textured 3D Hem Tuck & Cylinder Roll
+                     ======================================================== */}
+                  <div
+                    data-craft-3d-stage
+                    className="pointer-events-none absolute inset-0 z-25 overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.28)] shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
                     style={{
                       background:
-                        "radial-gradient(90% 80% at 50% 45%, #2D2119 0%, #1C140F 74%, #140E0B 100%)",
+                        "radial-gradient(85% 75% at 50% 45%, #2B1E16 0%, #1B130E 70%, #140E0B 100%)",
                     }}
-                  />
+                  >
+                    {!webglFallback ? (
+                      <CraftRoll3DCanvas
+                        rollProgressRef={roll3DProgressRef}
+                        activeRef={roll3DActiveRef}
+                        onRegisterRender={handleRegisterRender}
+                        onFallback={handleWebglFallback}
+                      />
+                    ) : (
+                      <Image
+                        src="/images/flavors/03-dry-fruit.png"
+                        alt="Finished hand-rolled Poothareku cylinder"
+                        fill
+                        sizes="(max-width: 1024px) 92vw, 610px"
+                        className="object-cover"
+                      />
+                    )}
+                  </div>
 
-                  {/* ACT 6: Open REKUYA 9/10 Luxury Keepsake Gift Box (z-10 so Roll #10 at z-30 settles visibly into Slot #10) */}
+                  {/* ========================================================
+                      ACT 6: Open REKUYA 9/10 Luxury Keepsake Gift Box (z-10)
+                     ======================================================== */}
                   <div
                     data-craft-gift-box
                     className="pointer-events-none absolute inset-0 z-10 aspect-[4/3] h-full w-full overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#EAE0CE] shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
@@ -1082,7 +947,7 @@ export function CraftSequenceSection() {
                       src="/images/box-nine-of-ten-open.png"
                       alt="REKUYA keepsake rigid box with nine cushioned Pootharekulu rolls and final empty tenth slot"
                       fill
-                      sizes="(max-width: 1024px) 92vw, 590px"
+                      sizes="(max-width: 1024px) 92vw, 610px"
                       className="object-contain"
                     />
 
@@ -1124,190 +989,26 @@ export function CraftSequenceSection() {
                     </div>
                   </div>
 
-                  {/* ACT 2–6: Layered Reku Parcel + Fillings + Fold + Roll #10 (z-30 above box) */}
+                  {/* ========================================================
+                      ACT 5 -> 6 HANDOFF: Real Photographic Poothareku Roll #10 (z-30)
+                      Starts horizontal at center (scale 1.95, rotation -90) then locks 1:1 into Slot #10
+                     ======================================================== */}
                   <div
                     data-craft-reku-assembly
-                    style={{ transformStyle: "preserve-3d" }}
                     className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
                   >
-                    {/* Base Flat Parcel Container */}
-                    <div
-                      data-craft-parcel-flat
-                      className="relative h-[58%] w-[58%] will-change-transform"
-                    >
-                      {/* Reku Sheet 1 (Fibrous Translucent Jaya Rice Paper) */}
-                      <div
-                        data-craft-reku-1
-                        className="absolute inset-0 overflow-hidden rounded-[4px] border border-[#FAF6EE]/65 shadow-[0_12px_30px_rgba(0,0,0,0.45)] will-change-transform"
-                        style={{
-                          background:
-                            "radial-gradient(circle at 46% 42%, rgba(252,248,240,0.96) 0%, rgba(242,232,214,0.9) 68%, rgba(226,210,185,0.82) 100%)",
-                        }}
-                      >
-                        <svg
-                          viewBox="0 0 200 150"
-                          className="h-full w-full opacity-35"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M0 24 L200 18 M0 52 L200 48 M0 82 L200 76 M0 112 L200 108 M18 0 L24 150 M62 0 L56 150 M108 0 L114 150 M158 0 L150 150"
-                            stroke="#B99C76"
-                            strokeWidth="0.7"
-                            fill="none"
-                          />
-                        </svg>
-                        <div
-                          data-craft-reku-1-curl
-                          className="absolute inset-0 rounded-[4px] border-2 border-[#E3B65B]/55"
-                        />
-                      </div>
-
-                      {/* ACT 3A: Molten Cow Ghee Macro Blend + Drops + Sheen */}
-                      <div
-                        data-craft-ghee-layer
-                        className="absolute inset-0 overflow-hidden rounded-[4px]"
-                      >
-                        <div
-                          data-craft-ghee-photo
-                          className="relative h-full w-full"
-                        >
-                          <Image
-                            src="/images/craft-ghee-drizzle.png"
-                            alt=""
-                            fill
-                            sizes="(max-width: 1024px) 75vw, 380px"
-                            className="object-cover"
-                          />
-                          <div className="absolute inset-0 bg-[#FAF6EE]/20 mix-blend-soft-light" />
-                        </div>
-
-                        <div
-                          data-craft-ghee-sheen
-                          className="absolute inset-0"
-                          style={{
-                            background:
-                              "linear-gradient(115deg, rgba(227,182,91,0.12) 0%, rgba(227,182,91,0.58) 46%, rgba(200,146,46,0.22) 100%)",
-                          }}
-                        />
-
-                        <svg
-                          viewBox="0 0 200 120"
-                          className="absolute inset-0 h-full w-full overflow-visible"
-                          aria-hidden="true"
-                        >
-                          <circle
-                            data-craft-ghee-drops
-                            cx="72"
-                            cy="44"
-                            r="6"
-                            fill="#E3B65B"
-                          />
-                          <circle
-                            data-craft-ghee-drops
-                            cx="104"
-                            cy="38"
-                            r="8"
-                            fill="#C8922E"
-                          />
-                          <circle
-                            data-craft-ghee-drops
-                            cx="132"
-                            cy="48"
-                            r="5.5"
-                            fill="#F2C96B"
-                          />
-                        </svg>
-                      </div>
-
-                      {/* ACT 3B: Bellam Jaggery Dust + Staggered Nut Cascade */}
-                      <div
-                        data-craft-fillings-layer
-                        className="absolute inset-0"
-                      >
-                        <div
-                          data-craft-jaggery-dust
-                          className="absolute inset-[14%] rounded-full"
-                          style={{
-                            background:
-                              "radial-gradient(circle, rgba(140,74,28,0.52) 0%, rgba(168,106,61,0.28) 54%, rgba(140,74,28,0) 78%)",
-                          }}
-                        />
-
-                        {NUT_PARTICLES.map((nut) => (
-                          <span
-                            key={nut.id}
-                            data-craft-nut
-                            style={{
-                              left: nut.left,
-                              top: nut.top,
-                              width: `${nut.size}px`,
-                              height: `${Math.round(nut.size * 0.72)}px`,
-                              transform: `rotate(${nut.baseRot}deg)`,
-                            }}
-                            className={`absolute block shadow-sm ${
-                              nut.kind === "pista"
-                                ? "rounded-[3px] bg-[#5B7A4B]"
-                                : nut.kind === "cashew"
-                                  ? "rounded-full bg-[#EADBC8]"
-                                  : nut.kind === "almond"
-                                    ? "rounded-[3px] bg-[#A86A3D]"
-                                    : "rounded-[3px] bg-[#8C4A1C]"
-                            }`}
-                          />
-                        ))}
-                      </div>
-
-                      {/* ACT 4: Second Translucent Reku Sheet + Second Ghee Kiss */}
-                      <div
-                        data-craft-reku-2
-                        className="absolute inset-0 rounded-[4px] border border-[#FAF6EE]/75 shadow-md"
-                        style={{
-                          background:
-                            "radial-gradient(circle at 54% 48%, rgba(255,250,242,0.88) 0%, rgba(243,234,216,0.78) 72%, rgba(226,209,182,0.72) 100%)",
-                        }}
-                      />
-                      <div
-                        data-craft-ghee-kiss-2
-                        className="absolute inset-[10%] rounded-full"
-                        style={{
-                          background:
-                            "radial-gradient(circle, rgba(227,182,91,0.45) 0%, rgba(200,146,46,0.16) 60%, transparent 80%)",
-                        }}
-                      />
-
-                      {/* ACT 5A: Left & Right Hem Tuck Simulation */}
-                      <div
-                        data-craft-flap-left
-                        className="absolute inset-y-0 left-0 w-[22%] rounded-l-[4px] border-r border-[#C8922E]/45 bg-[#EFE2CB]/95 shadow-md"
-                      />
-                      <div
-                        data-craft-flap-right
-                        className="absolute inset-y-0 right-0 w-[22%] rounded-r-[4px] border-l border-[#C8922E]/45 bg-[#EFE2CB]/95 shadow-md"
-                      />
-                    </div>
-
-                    {/* ACT 5B & 6: Finished Hand-Rolled Poothareku #10 (horizontal -> 90deg vertical cavity) */}
                     <div
                       ref={rollRef}
                       data-craft-finished-roll
-                      className="absolute z-30 h-[15%] w-[44%] overflow-hidden rounded-[4px] border border-[#C8922E]/70 shadow-[0_14px_32px_rgba(0,0,0,0.55)] will-change-transform"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, #F6ECD8 0%, #EAD7B7 44%, #D9BD8E 82%, #C9A66E 100%)",
-                      }}
+                      style={{ width: "7.4%", height: "24.6%" }}
+                      className="relative drop-shadow-[0_14px_24px_rgba(0,0,0,0.5)] will-change-transform"
                     >
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 opacity-45"
-                        style={{
-                          backgroundImage:
-                            "repeating-linear-gradient(90deg, rgba(168,118,31,0.16) 0px, rgba(168,118,31,0.16) 1px, transparent 1px, transparent 7px)",
-                        }}
-                      />
-                      <div
-                        data-craft-roll-sheen
-                        aria-hidden="true"
-                        className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/55 to-transparent"
+                      <Image
+                        src="/images/craft/roll-slot10-real.png"
+                        alt="Freshly hand-rolled Atreyapuram Poothareku settling into slot ten"
+                        fill
+                        sizes="180px"
+                        className="object-contain"
                       />
                     </div>
                   </div>
@@ -1381,43 +1082,35 @@ export function CraftSequenceSection() {
                     ))}
                   </div>
                 </div>
+
+                {/* Stacked Editorial Step Copy (1x1 grid prevents layout height shift) */}
+                <div className="mt-3 grid grid-cols-1 sm:mt-4">
+                  {CRAFT_ACTS.map((act) => (
+                    <article
+                      key={act.code}
+                      data-craft-copy={act.stepNumber}
+                      className="col-start-1 row-start-1"
+                    >
+                      <p className="font-mono-stamp text-[10px] tracking-[0.2em] text-[#E3B65B] uppercase sm:text-[11px]">
+                        {act.eyebrow}
+                      </p>
+                      <h3 className="font-serif-display mt-1.5 text-[clamp(1.35rem,2.6vw,2.25rem)] leading-[1.12] font-medium tracking-[-0.015em] text-[#FAF6EE]">
+                        {act.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-[13px] leading-[1.55] text-[#C9BCAE] sm:text-[15px] sm:leading-[1.65] lg:line-clamp-none">
+                        {act.description}
+                      </p>
+                    </article>
+                  ))}
+                </div>
               </div>
 
-              {/* 6 Stacked Editorial Copy Panels (1x1 grid overlay = zero height jump) */}
-              <div
-                data-craft-copy-stack
-                className="relative grid min-h-[118px] items-start lg:min-h-[175px]"
-              >
-                {CRAFT_ACTS.map((act, idx) => (
-                  <article
-                    key={act.code}
-                    data-craft-copy={act.stepNumber}
-                    className={`col-start-1 row-start-1 ${
-                      idx > 0 ? "invisible opacity-0" : ""
-                    }`}
-                  >
-                    <p className="font-mono-stamp text-[10px] tracking-[0.2em] text-[#E3B65B] uppercase sm:text-[11px]">
-                      {act.eyebrow}
-                    </p>
-                    <h2 className="font-serif-display mt-1.5 text-2xl leading-[1.08] font-medium tracking-[-0.02em] text-[#FAF6EE] sm:text-3xl lg:text-4xl">
-                      {act.title}
-                    </h2>
-                    <p className="mt-2 line-clamp-3 text-xs leading-[1.55] text-[#C9BCAE] sm:line-clamp-none sm:text-base sm:leading-[1.65]">
-                      {act.description}
-                    </p>
-                  </article>
-                ))}
-              </div>
-
-              {/* Act 6 Conversion CTA */}
-              <div
-                data-craft-final-cta
-                className="invisible pt-1 opacity-0"
-              >
+              {/* Act 6 Peak Desire Conversion CTA */}
+              <div data-craft-final-cta className="pt-1">
                 <button
                   type="button"
                   onClick={handleClaimBoxClick}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[4px] bg-[#C8922E] px-6 py-3.5 text-sm font-semibold tracking-[0.04em] text-[#18120E] transition-colors hover:bg-[#E3B65B] sm:w-auto"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[4px] bg-[#C8922E] px-6 py-3 text-xs font-semibold tracking-[0.04em] text-[#18120E] transition-colors hover:bg-[#E3B65B] sm:w-auto sm:py-3.5 sm:text-sm"
                 >
                   <span>Claim This Fresh Box — From ₹329</span>
                   <ArrowRight className="h-4 w-4 stroke-[1.75]" />
@@ -1426,7 +1119,7 @@ export function CraftSequenceSection() {
             </div>
           </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

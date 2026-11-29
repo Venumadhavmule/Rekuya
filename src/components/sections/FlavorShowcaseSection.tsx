@@ -15,6 +15,7 @@ export function FlavorShowcaseSection() {
   const [activeCategory, setActiveCategory] = useState<CollectionTier>("all");
 
   const sectionRef = useRef<HTMLElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const previewLabelRef = useRef<HTMLSpanElement>(null);
   const flipStateRef = useRef<Flip.FlipState | null>(null);
   const hasMountedRef = useRef<boolean>(false);
@@ -84,6 +85,7 @@ export function FlavorShowcaseSection() {
   const tweenVariantTheme = contextSafe(
     (
       el: HTMLElement,
+      glowEl: HTMLDivElement | null,
       labelEl: HTMLSpanElement | null,
       variant: ProductVariant
     ) => {
@@ -91,28 +93,33 @@ export function FlavorShowcaseSection() {
         labelEl.textContent = `${variant.numberLabel} · ${variant.name}`;
       }
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        el.style.setProperty("--variant-accent", variant.accentHex);
-        el.style.setProperty("--variant-tint", variant.tintHex);
-        el.style.setProperty("--variant-glow", variant.glowRgba);
-        return;
-      }
+      // Apply CSS tokens in one paint instead of JS rAF-tweening huge gradient + noise layers
+      el.style.setProperty("--variant-accent", variant.accentHex);
+      el.style.setProperty("--variant-tint", variant.tintHex);
+      el.style.setProperty("--variant-glow", variant.glowRgba);
 
-      gsap.to(el, {
-        "--variant-accent": variant.accentHex,
-        "--variant-tint": variant.tintHex,
-        "--variant-glow": variant.glowRgba,
-        duration: 0.45,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
+      if (
+        glowEl &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        gsap.fromTo(
+          glowEl,
+          { opacity: 0.45 },
+          {
+            opacity: 1,
+            duration: 0.42,
+            ease: "power2.out",
+            overwrite: "auto",
+          }
+        );
+      }
     }
   );
 
   const handlePreviewVariant = (variant: ProductVariant) => {
     const el = sectionRef.current;
     if (!el) return;
-    tweenVariantTheme(el, previewLabelRef.current, variant);
+    tweenVariantTheme(el, glowRef.current, previewLabelRef.current, variant);
   };
 
   const handleCategoryChange = (nextCategory: CollectionTier) => {
@@ -144,13 +151,14 @@ export function FlavorShowcaseSection() {
       data-flavor-showcase=""
       className="rekuya-grain-light scroll-mt-20 relative overflow-x-clip border-b border-[rgba(35,23,16,0.12)] bg-[#FAF6EE] py-20 md:py-28"
     >
-      {/* Dynamic Variant Ambient Aura (Imperatively Tweened via --variant-glow) */}
+      {/* Bounded Top Ambient Aura (GPU opacity fade + native CSS transitions) */}
       <div
+        ref={glowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[440px]"
         style={{
           background:
-            "radial-gradient(ellipse 80% 45% at 50% 14%, var(--variant-glow), transparent 72%)",
+            "radial-gradient(ellipse 80% 78% at 50% 24%, var(--variant-glow), transparent 76%)",
         }}
       />
 
@@ -161,7 +169,7 @@ export function FlavorShowcaseSection() {
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full"
+                className="h-2 w-2 rounded-full transition-colors duration-300 ease-out"
                 style={{ backgroundColor: "var(--variant-accent)" }}
               />
               <p className="font-mono-stamp text-[11px] font-medium uppercase tracking-[0.22em] text-[#6B584A]">
@@ -180,14 +188,14 @@ export function FlavorShowcaseSection() {
 
           {/* Subtle Live Flavor Sensory Readout (Zero Re-Render DOM Ref Update) */}
           <div
-            className="inline-flex w-fit items-center gap-2.5 rounded-[4px] border px-3.5 py-2 text-xs text-[#231710]"
+            className="inline-flex w-fit items-center gap-2.5 rounded-[4px] border px-3.5 py-2 text-xs text-[#231710] transition-colors duration-300 ease-out"
             style={{
               backgroundColor: "var(--variant-tint)",
               borderColor: "var(--variant-accent)",
             }}
           >
             <Sparkles
-              className="h-3.5 w-3.5 shrink-0"
+              className="h-3.5 w-3.5 shrink-0 transition-colors duration-300 ease-out"
               style={{ color: "var(--variant-accent)" }}
               strokeWidth={1.6}
               aria-hidden="true"
