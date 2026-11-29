@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --bg-parchment: #faf6ee;
+  --bg-silk: #f3ebdc;
+  --bg-parchment-deep: #eae0ce;
+  --bg-kunda: #18120e;
+  --bg-kunda-warm: #241912;
+  --bg-kunda-elevated: #2b1f17;
+
+  /* Ink */
+  --ink-primary: #231710;
+  --ink-muted: #6b584a;
+  --ink-light: #faf6ee;
+  --ink-light-muted: #c9bcae;
+
+  /* Accents */
+  --accent-ghee: #c8922e;
+  --accent-ghee-hover: #a8761f;
+  --accent-ghee-bright: #e3b65b;
+  --accent-crimson: #8b1e24;
+  --accent-teal: #0f4c5c;
+
+  /* Hairlines */
+  --border-light: rgba(35, 23, 16, 0.12);
+  --border-light-strong: rgba(35, 23, 16, 0.24);
+  --border-dark: rgba(250, 246, 238, 0.14);
+  --border-dark-gold: rgba(200, 146, 46, 0.36);
+
+  /* Architectural Radii */
+  --radius-sharp: 2px;
+  --radius-frame: 4px;
+
+  /* Default Dynamic Variant Palette (Dry Fruit Signature) */
+  --variant-accent: #8b1e24;
+  --variant-tint: #f7e5e6;
+  --variant-glow: rgba(139, 30, 36, 0.14);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-kunda);
+    color: var(--ink-primary);
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--bg-parchment);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-mono-stamp {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3% SVG Fractal-Noise Rice-Sheet Texture */
+.rekuya-grain-light,
+.rekuya-grain-dark {
+  position: relative;
+}
+
+.rekuya-grain-light::after,
+.rekuya-grain-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.rekuya-grain-light::after {
+  opacity: 0.03;
+}
+
+.rekuya-grain-dark::after {
+  opacity: 0.028;
+}
+
+/* Zero-FOUC Pre-Hydration GSAP Guard */
+.gsap-reveal-init {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Give SplitText line clip masks breathing room for Cormorant Garamond descenders (g, y, p) */
+.hero-line {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gsap-reveal-init {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+/* Section 9 FAQ Grid-Row Transition (Zero Layout-Thrash Height Tweening) */
+.faq-grid-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-grid-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-grid-panel {
+    transition-duration: 0ms;
+  }
+}
+
+/* Focus-visible outline using warm molten gold */
+:focus-visible {
+  outline: 2px solid var(--accent-ghee);
+  outline-offset: 2px;
+}
