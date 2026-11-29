@@ -20,6 +20,7 @@ import {
   ROYAL_SLEEVE_OPTIONS,
   getChamberLabel,
 } from "@/data/variants";
+import { assetUrl } from "@/lib/assets";
 import { formatInr } from "@/lib/format";
 import { gsap, SILK_EASE, useGSAP } from "@/lib/gsap";
 import type { RoyalChamberOption, SleeveOption } from "@/types/store";
@@ -200,7 +201,7 @@ export function RoyalGiftBoxSection() {
               className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.36)] bg-[#241912]"
             >
               <Image
-                src="/images/royal-20pc-gift-box.png"
+                src={assetUrl("/images/royal-20pc-gift-box.png")}
                 alt="REKUYA Royal Assorted 20-Piece Pootharekulu Gift Box showing four distinct golden chambers inside a gold-foil matte charcoal keepsake box"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"

@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
+import { assetUrl } from "@/lib/assets";
 import { AtreyapuramSeal } from "@/components/brand/RekuyaIdentity";
 import {
   gsap,
@@ -384,7 +385,7 @@ export function HeroSection() {
                 className="gsap-reveal-init relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#241912]"
               >
                 <Image
-                  src="/images/hero-platter.png"
+                  src={assetUrl("/images/hero-platter.png")}
                   alt="Artisanal golden Atreyapuram Pootharekulu folded with roasted pistachios and pure cow ghee served on an heirloom antique brass platter"
                   fill
                   priority

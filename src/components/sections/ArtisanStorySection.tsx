@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { ARTISAN_STATS } from "@/data/trust-and-packaging";
+import { assetUrl } from "@/lib/assets";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { AtreyapuramSeal } from "@/components/brand/RekuyaIdentity";
 
@@ -96,7 +97,7 @@ export function ArtisanStorySection() {
                   className="relative h-full w-full will-change-transform"
                 >
                   <Image
-                    src="/images/craft-kunda-hands.png"
+                    src={assetUrl("/images/craft-kunda-hands.png")}
                     alt="Master woman artisan in Atreyapuram delicately peeling a translucent paper-thin Jaya rice reku sheet from a wood-heated earthen kunda"
                     fill
                     sizes="(max-width: 1024px) 100vw, 42vw"

@@ -7,6 +7,7 @@ import { CRAFT_ACTS, type CraftActSpec } from "@/data/craft-steps";
 import { AtreyapuramSeal } from "@/components/brand/RekuyaIdentity";
 import { CraftRoll3DCanvas } from "@/components/sections/CraftRoll3DCanvas";
 import { gsap, ScrollTrigger, SILK_EASE, useGSAP } from "@/lib/gsap";
+import { assetUrl } from "@/lib/assets";
 import { scrollToSectionById } from "@/lib/scroll";
 
 const ACT_PROGRESS_BOUNDS = [0, 0.16, 0.32, 0.5, 0.65, 0.82] as const;
@@ -624,7 +625,7 @@ export function CraftSequenceSection() {
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(250,246,238,0.14)] bg-[#18120E] lg:col-span-6">
               {activeReducedStep === 1 && (
                 <Image
-                  src="/images/craft/act1-batter-wipe.png"
+                  src={assetUrl("/images/craft/act1-batter-wipe.png")}
                   alt="Artisan wiping wet Jaya rice batter across heated earthen Kunda"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -633,7 +634,7 @@ export function CraftSequenceSection() {
               )}
               {activeReducedStep === 2 && (
                 <Image
-                  src="/images/craft-kunda-hands.png"
+                  src={assetUrl("/images/craft-kunda-hands.png")}
                   alt="Atreyapuram artisan lifting a paper-thin reku sheet off the inverted earthen kunda"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -642,7 +643,7 @@ export function CraftSequenceSection() {
               )}
               {activeReducedStep === 3 && (
                 <Image
-                  src="/images/craft-ghee-drizzle.png"
+                  src={assetUrl("/images/craft-ghee-drizzle.png")}
                   alt="Molten cow ghee poured from brass spoon onto reku sheet with jaggery and nuts"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -652,14 +653,14 @@ export function CraftSequenceSection() {
               {activeReducedStep === 4 && (
                 <div className="relative h-full w-full">
                   <Image
-                    src="/images/craft-ghee-drizzle.png"
+                    src={assetUrl("/images/craft-ghee-drizzle.png")}
                     alt="First ghee and dry fruit layer"
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover opacity-55"
                   />
                   <Image
-                    src="/images/craft/reku-sheet-texture.png"
+                    src={assetUrl("/images/craft/reku-sheet-texture.png")}
                     alt="Second translucent Jaya rice sheet layered on top"
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
@@ -669,7 +670,7 @@ export function CraftSequenceSection() {
               )}
               {activeReducedStep === 5 && (
                 <Image
-                  src="/images/flavors/03-dry-fruit.png"
+                  src={assetUrl("/images/flavors/03-dry-fruit.png")}
                   alt="Hand-rolled crisp Atreyapuram Poothareku cylinder packed with dry fruits"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -679,7 +680,7 @@ export function CraftSequenceSection() {
               {activeReducedStep === 6 && (
                 <>
                   <Image
-                    src="/images/box-nine-of-ten-open.png"
+                    src={assetUrl("/images/box-nine-of-ten-open.png")}
                     alt="Open REKUYA keepsake gift box with final slot filled"
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
@@ -695,7 +696,7 @@ export function CraftSequenceSection() {
                     className="absolute flex items-center justify-center"
                   >
                     <Image
-                      src="/images/craft/roll-slot10-real.png"
+                      src={assetUrl("/images/craft/roll-slot10-real.png")}
                       alt=""
                       fill
                       sizes="80px"
@@ -798,7 +799,7 @@ export function CraftSequenceSection() {
                       className="relative h-full w-full will-change-transform"
                     >
                       <Image
-                        src="/images/craft/act1-kunda-fire.png"
+                        src={assetUrl("/images/craft/act1-kunda-fire.png")}
                         alt="Wood-fired inverted earthen terracotta kunda pot heated over glowing embers with gentle steam"
                         fill
                         sizes="(max-width: 1024px) 92vw, 610px"
@@ -812,7 +813,7 @@ export function CraftSequenceSection() {
                       className="absolute inset-0 will-change-transform"
                     >
                       <Image
-                        src="/images/craft/act1-batter-wipe.png"
+                        src={assetUrl("/images/craft/act1-batter-wipe.png")}
                         alt="Artisan hand sweeping folded cotton cloth across the heated kunda leaving a translucent Jaya rice reku sheet"
                         fill
                         sizes="(max-width: 1024px) 92vw, 610px"
@@ -834,7 +835,7 @@ export function CraftSequenceSection() {
                     className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#140E0B] shadow-[0_24px_56px_rgba(0,0,0,0.65)] will-change-transform"
                   >
                     <Image
-                      src="/images/craft-kunda-hands.png"
+                      src={assetUrl("/images/craft-kunda-hands.png")}
                       alt="Master woman artisan peeling a wafer-thin translucent rice sheet off the heated earthen kunda"
                       fill
                       sizes="(max-width: 1024px) 92vw, 610px"
@@ -858,7 +859,7 @@ export function CraftSequenceSection() {
                       className="relative h-full w-full will-change-transform"
                     >
                       <Image
-                        src="/images/craft-ghee-drizzle.png"
+                        src={assetUrl("/images/craft-ghee-drizzle.png")}
                         alt="Antique brass spoon pouring golden molten cow ghee onto fibrous Jaya rice parchment dusted with organic bellam and crushed nuts"
                         fill
                         sizes="(max-width: 1024px) 92vw, 610px"
@@ -890,7 +891,7 @@ export function CraftSequenceSection() {
                       }}
                     >
                       <Image
-                        src="/images/craft/reku-sheet-texture.png"
+                        src={assetUrl("/images/craft/reku-sheet-texture.png")}
                         alt=""
                         fill
                         sizes="(max-width: 1024px) 92vw, 610px"
@@ -927,7 +928,7 @@ export function CraftSequenceSection() {
                       />
                     ) : (
                       <Image
-                        src="/images/flavors/03-dry-fruit.png"
+                        src={assetUrl("/images/flavors/03-dry-fruit.png")}
                         alt="Finished hand-rolled Poothareku cylinder"
                         fill
                         sizes="(max-width: 1024px) 92vw, 610px"
@@ -944,7 +945,7 @@ export function CraftSequenceSection() {
                     className="pointer-events-none absolute inset-0 z-10 aspect-[4/3] h-full w-full overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#EAE0CE] shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
                   >
                     <Image
-                      src="/images/box-nine-of-ten-open.png"
+                      src={assetUrl("/images/box-nine-of-ten-open.png")}
                       alt="REKUYA keepsake rigid box with nine cushioned Pootharekulu rolls and final empty tenth slot"
                       fill
                       sizes="(max-width: 1024px) 92vw, 610px"
@@ -1004,7 +1005,7 @@ export function CraftSequenceSection() {
                       className="relative drop-shadow-[0_14px_24px_rgba(0,0,0,0.5)] will-change-transform"
                     >
                       <Image
-                        src="/images/craft/roll-slot10-real.png"
+                        src={assetUrl("/images/craft/roll-slot10-real.png")}
                         alt="Freshly hand-rolled Atreyapuram Poothareku settling into slot ten"
                         fill
                         sizes="180px"

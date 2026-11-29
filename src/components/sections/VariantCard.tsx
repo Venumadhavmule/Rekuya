@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AlertTriangle, Check, Clock, Plus } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { assetUrl } from "@/lib/assets";
 import { formatInr } from "@/lib/format";
 import { gsap, useGSAP } from "@/lib/gsap";
 import type { PackSize, ProductVariant, SweetenerChoice } from "@/types/store";
@@ -140,7 +141,7 @@ export function VariantCard({
           className="h-full w-full transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         >
           <Image
-            src={variant.image}
+            src={assetUrl(variant.image)}
             alt={variant.alt}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

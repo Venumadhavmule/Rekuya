@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { assetUrl } from "@/lib/assets";
 
 interface CraftRoll3DCanvasProps {
   /** Progress strictly inside Act 5 folding & rolling window [0..1] */
@@ -225,7 +226,7 @@ export function CraftRoll3DCanvas({
     };
 
     const sheetTex = texLoader.load(
-      "/images/craft/reku-sheet-texture.png",
+      assetUrl("/images/craft/reku-sheet-texture.png"),
       (tex) => {
         if (disposed) {
           tex.dispose();
@@ -240,7 +241,7 @@ export function CraftRoll3DCanvas({
     );
 
     const fillingTex = texLoader.load(
-      "/images/craft/reku-filling-texture.png",
+      assetUrl("/images/craft/reku-filling-texture.png"),
       (tex) => {
         if (disposed) {
           tex.dispose();

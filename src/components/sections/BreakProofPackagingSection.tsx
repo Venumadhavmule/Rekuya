@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Clock, Globe2, PackageCheck, ThermometerSnowflake } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
 import { PACKAGING_TIERS } from "@/data/trust-and-packaging";
+import { assetUrl } from "@/lib/assets";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 export function BreakProofPackagingSection() {
@@ -104,7 +105,7 @@ export function BreakProofPackagingSection() {
             <div className="overflow-hidden rounded-[4px] border border-[rgba(35,23,16,0.14)] bg-[#FAF6EE] p-3">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#EAE0CE]">
                 <Image
-                  src="/images/packaging-3layer-shield.png"
+                  src={assetUrl("/images/packaging-3layer-shield.png")}
                   alt="Individually butter-paper-collared REKUYA Pootharekulu rolls seated tightly inside precision-molded cavities and rigid gold-trimmed gift box"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"

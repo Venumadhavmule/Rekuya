@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
+import { assetUrl } from "@/lib/assets";
 import { useStore } from "@/context/StoreContext";
 import { getChamberLabel } from "@/data/variants";
 import {
@@ -24,7 +25,7 @@ import {
   formatInr,
   formatWeightKg,
 } from "@/lib/format";
-import { gsap, SILK_EASE, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToSectionById } from "@/lib/scroll";
 
 function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
@@ -96,8 +97,8 @@ export function CartDrawer() {
           });
           gsap.to(panel, {
             xPercent: 0,
-            duration: 0.38,
-            ease: SILK_EASE,
+            duration: 0.28,
+            ease: "power2.out",
             overwrite: "auto",
           });
         }
@@ -350,7 +351,7 @@ export function CartDrawer() {
                     <div className="flex gap-3.5">
                       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[4px] border border-[rgba(35,23,16,0.12)] bg-[#F3EBDC]">
                         <Image
-                          src={item.image}
+                          src={assetUrl(item.image)}
                           alt={item.name}
                           fill
                           sizes="64px"
