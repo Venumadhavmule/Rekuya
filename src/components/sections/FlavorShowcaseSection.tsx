@@ -149,7 +149,7 @@ export function FlavorShowcaseSection() {
       id="flavor-showcase"
       ref={sectionRef}
       data-flavor-showcase=""
-      className="rekuya-grain-light scroll-mt-20 relative overflow-x-clip border-b border-[rgba(35,23,16,0.12)] bg-[#FAF6EE] py-20 md:py-28"
+      className="rekuya-grain-light scroll-mt-20 relative overflow-x-clip border-b border-[rgba(35,23,16,0.12)] bg-[#FAF6EE] py-12 sm:py-20 md:py-28"
     >
       {/* Bounded Top Ambient Aura (GPU opacity fade + native CSS transitions) */}
       <div
@@ -225,7 +225,7 @@ export function FlavorShowcaseSection() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => handleCategoryChange(tab.id)}
-                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[4px] border px-4 py-2.5 text-xs font-medium tracking-wide transition-colors ${
+                  className={`relative inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-[4px] border px-4 py-2 text-xs font-medium tracking-wide transition-colors ${
                     isActive
                       ? "border-[#231710] text-[#FAF6EE]"
                       : "border-[rgba(35,23,16,0.16)] bg-[#F3EBDC]/60 text-[#231710] hover:border-[rgba(35,23,16,0.35)] hover:bg-[#F3EBDC]"
@@ -262,7 +262,7 @@ export function FlavorShowcaseSection() {
         {/* 12-Variant Flip Grid (All 12 Always Mounted; position: relative for absoluteOnLeave) */}
         <div
           data-flip-grid=""
-          className="relative mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          className="relative mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
         >
           {VARIANTS.map((variant) => {
             const isVisible =
@@ -292,7 +292,7 @@ export function FlavorShowcaseSection() {
           <button
             type="button"
             onClick={() => scrollToSectionById("royal-gift-box", 80)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[4px] border border-[#231710] bg-[#FAF6EE] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#231710] transition-colors hover:bg-[#231710] hover:text-[#FAF6EE]"
+            className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[#231710] bg-[#FAF6EE] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#231710] transition-colors hover:bg-[#231710] hover:text-[#FAF6EE] sm:w-auto"
           >
             <span>Customize 4-Flavor Box</span>
             <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />

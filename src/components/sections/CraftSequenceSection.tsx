@@ -1084,7 +1084,7 @@ export function CraftSequenceSection() {
                         data-act-label={act.label}
                         data-active={act.stepNumber === 1 ? "true" : "false"}
                         onClick={() => handleJumpToAct(act)}
-                        className="group flex cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-[rgba(250,246,238,0.12)] px-1.5 py-1 text-left transition-colors hover:border-[#E3B65B] data-[active=true]:border-[#E3B65B] data-[active=true]:bg-[#241912] lg:justify-start lg:px-2.5 lg:py-1.5"
+                        className="group flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-[rgba(250,246,238,0.12)] px-1.5 py-2 text-left transition-colors hover:border-[#E3B65B] data-[active=true]:border-[#E3B65B] data-[active=true]:bg-[#241912] lg:min-h-0 lg:justify-start lg:px-2.5 lg:py-1.5"
                       >
                         <span className="font-mono-stamp text-[10px] tracking-[0.16em] text-[#E3B65B]">
                           {act.code}

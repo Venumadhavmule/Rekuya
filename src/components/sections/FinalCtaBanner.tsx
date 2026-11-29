@@ -53,24 +53,23 @@ export function FinalCtaBanner() {
   return (
     <section
       ref={sectionRef}
-      className="rekuya-grain-dark border-t border-[rgba(250,246,238,0.12)] bg-[#18120E] pt-16 pb-12 text-[#FAF6EE] sm:pt-24 sm:pb-16"
+      className="rekuya-grain-dark border-t border-[rgba(250,246,238,0.12)] bg-[#18120E] pt-12 pb-8 text-[#FAF6EE] sm:pt-24 sm:pb-16"
     >
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div
           data-final-cta-card
-          className="gsap-reveal-init rounded-[4px] border border-[rgba(200,146,46,0.36)] bg-[#241912] px-6 py-12 text-center sm:px-12 sm:py-16"
+          className="gsap-reveal-init rounded-[4px] border border-[rgba(200,146,46,0.36)] bg-[#241912] px-5 py-8 text-center sm:px-12 sm:py-16"
         >
-          <p className="font-mono-stamp text-[11px] font-medium tracking-[0.24em] text-[#E3B65B] uppercase">
+          <p className="font-mono-stamp text-[10.5px] font-medium tracking-[0.2em] text-[#E3B65B] uppercase sm:text-[11px] sm:tracking-[0.24em]">
             SMALL-BATCH DISPATCH • ZERO PRESERVATIVES
           </p>
-          <h2 className="mx-auto mt-4 max-w-3xl font-serif-display text-[clamp(2.1rem,4vw,3.6rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[#FAF6EE]">
+          <h2 className="mx-auto mt-3 max-w-3xl font-serif-display text-[clamp(1.9rem,4vw,3.6rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[#FAF6EE] sm:mt-4">
             Craving the True Taste of Andhra?{" "}
             <em className="text-[#E3B65B] italic">Folded Today.</em>
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-[1.7] text-[#C9BCAE] sm:text-base">
-            Order your hand-folded Atreyapuram box for family evenings, corporate
-            Diwali gifting, wedding return gifts, or moisture-sealed worldwide
-            export.
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-[1.6] text-[#C9BCAE] sm:mt-4 sm:text-base sm:leading-[1.7]">
+            Hand-folded in Atreyapuram for family evenings, weddings, corporate
+            Diwali hampers, and express worldwide dispatch.
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">

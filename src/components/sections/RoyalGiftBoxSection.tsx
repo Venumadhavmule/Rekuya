@@ -157,7 +157,7 @@ export function RoyalGiftBoxSection() {
     <section
       id="royal-gift-box"
       ref={sectionRef}
-      className="rekuya-grain-dark scroll-mt-20 relative overflow-x-clip border-y border-[rgba(250,246,238,0.14)] bg-[#18120E] py-20 text-[#FAF6EE] md:py-28"
+      className="rekuya-grain-dark scroll-mt-20 relative overflow-x-clip border-y border-[rgba(250,246,238,0.14)] bg-[#18120E] py-12 text-[#FAF6EE] sm:py-20 md:py-28"
     >
       {/* Subtle Molten Gold Corner Glow */}
       <div
@@ -170,28 +170,25 @@ export function RoyalGiftBoxSection() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="grid grid-cols-1 items-start gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Stage: Royal Keepsake Visual + Corporate/Wedding Proof */}
-          <div className="space-y-6 lg:col-span-6">
+          <div className="space-y-5 sm:space-y-6 lg:col-span-6">
             <div>
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-full bg-[#E3B65B]"
                 />
-                <p className="font-mono-stamp text-[11px] font-medium uppercase tracking-[0.22em] text-[#E3B65B]">
-                  SIGNATURE GIFTING SPOTLIGHT • 20 PIECES (500G)
+                <p className="font-mono-stamp text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#E3B65B] sm:text-[11px] sm:tracking-[0.22em]">
+                  SIGNATURE GIFTING • 20 PIECES (500G)
                 </p>
               </div>
-              <h2 className="mt-3 font-serif-display text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.02em] text-[#FAF6EE] sm:text-[3.1rem]">
+              <h2 className="mt-2.5 font-serif-display text-[2rem] font-semibold leading-[1.06] tracking-[-0.02em] text-[#FAF6EE] sm:mt-3 sm:text-[3.1rem]">
                 The Royal Assorted{" "}
                 <span className="italic text-[#E3B65B]">Gift Box</span>
               </h2>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#C9Bcae]">
-                Four bespoke 5-piece chambers nestled in an anti-crumble gold
-                cavity tray inside a rigid matte-charcoal keepsake box with
-                gold-foil branding. Built for weddings, Diwali hampers, and
-                unforgettable home gifting.
+              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#C9Bcae] sm:mt-3 sm:text-[15px]">
+                Four custom 5-piece chambers in a matte-charcoal gold-foil tray—crafted for weddings, Diwali hampers, and home gifting.
               </p>
             </div>
 
@@ -243,18 +240,18 @@ export function RoyalGiftBoxSection() {
             </div>
 
             {/* B2B / Wedding / Corporate Capabilities Strip */}
-            <div className="grid grid-cols-1 gap-3 border-t border-[rgba(250,246,238,0.14)] pt-5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 border-t border-[rgba(250,246,238,0.14)] pt-4 sm:grid-cols-3 sm:gap-3 sm:pt-5">
               <div className="flex items-start gap-2.5">
                 <Gift
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#E3B65B]"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <div className="text-xs leading-relaxed text-[#C9Bcae]">
-                  <strong className="block font-semibold text-[#FAF6EE]">
-                    Wedding Name Sleeves
+                <div className="text-xs leading-snug text-[#C9Bcae]">
+                  <strong className="font-semibold text-[#FAF6EE]">
+                    Wedding Sleeves
                   </strong>
-                  Custom gold-foil couple monogram bands on bulk return gifts.
+                  <span className="sm:block"> — Gold-foil couple bands.</span>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
@@ -263,12 +260,11 @@ export function RoyalGiftBoxSection() {
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <div className="text-xs leading-relaxed text-[#C9Bcae]">
-                  <strong className="block font-semibold text-[#FAF6EE]">
-                    Corporate & GST Ready
+                <div className="text-xs leading-snug text-[#C9Bcae]">
+                  <strong className="font-semibold text-[#FAF6EE]">
+                    Corporate GST
                   </strong>
-                  Co-branded sleeves + GST tax invoices for Diwali & client
-                  hampers.
+                  <span className="sm:block"> — Branded Diwali hampers.</span>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
@@ -277,40 +273,40 @@ export function RoyalGiftBoxSection() {
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <div className="text-xs leading-relaxed text-[#C9Bcae]">
-                  <strong className="block font-semibold text-[#FAF6EE]">
-                    25+ Box Tier Pricing
+                <div className="text-xs leading-snug text-[#C9Bcae]">
+                  <strong className="font-semibold text-[#FAF6EE]">
+                    25+ Tier Pricing
                   </strong>
-                  Tasting sample box available before locking 50–250+ box deals.
+                  <span className="sm:block"> — Sample box available.</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Right Panel: Interactive 4-Flavor Customizer & Sleeve Controls */}
-          <div className="rounded-[4px] border border-[rgba(200,146,46,0.3)] bg-[#241912] p-6 sm:p-8 lg:col-span-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[rgba(250,246,238,0.12)] pb-5">
-              <div>
-                <p className="font-mono-stamp text-[10.5px] uppercase tracking-[0.2em] text-[#E3B65B]">
-                  INTERACTIVE 4-CHAMBER CUSTOMIZER
+          <div className="rounded-[4px] border border-[rgba(200,146,46,0.3)] bg-[#241912] p-4 sm:p-8 lg:col-span-6">
+            <div className="flex items-start justify-between gap-3 border-b border-[rgba(250,246,238,0.12)] pb-4 sm:pb-5">
+              <div className="min-w-0">
+                <p className="font-mono-stamp text-[10px] uppercase tracking-[0.16em] text-[#E3B65B] sm:text-[10.5px] sm:tracking-[0.2em]">
+                  4-CHAMBER CUSTOMIZER
                 </p>
-                <h3 className="mt-1 font-serif-display text-2xl font-semibold text-[#FAF6EE]">
+                <h3 className="mt-1 font-serif-display text-xl font-semibold text-[#FAF6EE] sm:text-2xl">
                   Customize Your 4 Flavors
                 </h3>
               </div>
-              <div className="text-right">
-                <span className="font-serif-display text-3xl font-semibold text-[#E3B65B] tabular-nums">
+              <div className="shrink-0 text-right">
+                <span className="font-serif-display text-2xl font-semibold text-[#E3B65B] tabular-nums sm:text-3xl">
                   {formatInr(BRAND_CONFIG.royalBoxPriceInr)}
                 </span>
-                <span className="block font-mono-stamp text-[10px] uppercase tracking-[0.16em] text-[#C9Bcae]">
-                  20 Pcs • Free Shipping
+                <span className="block font-mono-stamp text-[9.5px] uppercase tracking-[0.14em] text-[#C9Bcae] sm:text-[10px]">
+                  20 Pcs • Free Ship
                 </span>
               </div>
             </div>
 
             {/* 1-Click Tasting Presets */}
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="font-mono-stamp text-[10px] uppercase tracking-[0.16em] text-[#C9Bcae]">
+            <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
+              <span className="w-full font-mono-stamp text-[10px] uppercase tracking-[0.16em] text-[#C9Bcae] sm:w-auto">
                 Quick Mixes:
               </span>
               {BOX_PRESETS.map((preset) => (
@@ -318,7 +314,7 @@ export function RoyalGiftBoxSection() {
                   key={preset.label}
                   type="button"
                   onClick={() => setChambers([...preset.chambers])}
-                  className="rounded-[2px] border border-[rgba(250,246,238,0.18)] bg-[#18120E] px-2.5 py-1 text-[11px] font-medium text-[#FAF6EE] transition-colors hover:border-[#C8922E] hover:text-[#E3B65B]"
+                  className="min-h-[38px] rounded-[2px] border border-[rgba(250,246,238,0.18)] bg-[#18120E] px-3 py-1.5 text-[11px] font-medium text-[#FAF6EE] transition-colors hover:border-[#C8922E] hover:text-[#E3B65B]"
                 >
                   {preset.label}
                 </button>
@@ -326,7 +322,7 @@ export function RoyalGiftBoxSection() {
               <button
                 type="button"
                 onClick={() => setChambers([...DEFAULT_ROYAL_CHAMBERS])}
-                className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#C9Bcae] hover:text-[#FAF6EE]"
+                className="ml-auto inline-flex min-h-[38px] items-center gap-1 px-2 text-[11px] text-[#C9Bcae] hover:text-[#FAF6EE]"
                 aria-label="Reset chambers to house defaults"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />

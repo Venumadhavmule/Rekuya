@@ -58,7 +58,7 @@ export function Header() {
   return (
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-40 h-20 transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 h-16 sm:h-20 transition-colors duration-300 ${
         isScrolled
           ? "border-b border-[rgba(35,23,16,0.12)] bg-[#FAF6EE]/92 text-[#231710] backdrop-blur-md"
           : "border-b border-transparent bg-gradient-to-b from-[#18120E]/85 to-transparent text-[#FAF6EE]"

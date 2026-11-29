@@ -81,16 +81,16 @@ export function ArtisanStorySection() {
     <section
       ref={sectionRef}
       id="artisan-story"
-      className="rekuya-grain-light scroll-mt-20 bg-[#FAF6EE] py-16 sm:py-24"
+      className="rekuya-grain-light scroll-mt-20 bg-[#FAF6EE] py-12 sm:py-24"
     >
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-12">
           {/* Left Portrait Frame with GPU Parallax */}
           <div className="lg:col-span-5">
             <div className="relative">
               <div
                 data-story-frame
-                className="relative aspect-[3/4] w-full overflow-hidden rounded-[4px] border border-[rgba(35,23,16,0.14)] bg-[#241912]"
+                className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(35,23,16,0.14)] bg-[#241912] sm:aspect-[3/4]"
               >
                 <div
                   data-story-parallax-img
@@ -122,43 +122,31 @@ export function ArtisanStorySection() {
 
           {/* Right Editorial Narrative + Animated Counters */}
           <div className="lg:col-span-7">
-            <p className="font-mono-stamp text-[11px] font-medium tracking-[0.22em] text-[#8B1E24] uppercase">
-              ATREYAPURAM & RAJAHMUNDRY DIRECT
+            <p className="font-mono-stamp text-[10.5px] font-medium tracking-[0.2em] text-[#8B1E24] uppercase sm:text-[11px] sm:tracking-[0.22em]">
+              ATREYAPURAM &amp; RAJAHMUNDRY DIRECT
             </p>
-            <h2 className="mt-3 font-serif-display text-[clamp(2rem,3.6vw,3.25rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[#231710]">
+            <h2 className="mt-2.5 font-serif-display text-[clamp(1.85rem,3.6vw,3.25rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[#231710] sm:mt-3">
               Centuries of Patience in Every Fold.
             </h2>
-            <div className="mt-5 space-y-4 text-base leading-[1.7] text-[#6B584A]">
-              <p>
-                Before dawn in the Godavari delta, women artisans stoke gentle
-                wood fires beneath inverted earthen clay pots called{" "}
-                <em className="font-serif-display text-lg text-[#231710] italic">
-                  kundas
-                </em>
-                . Soaked{" "}
-                <strong className="font-semibold text-[#231710]">
-                  MTU-3626 Jaya rice
-                </strong>
-                —a uniquely starchy heirloom grain that no regular rice can
-                replace—is stroked across the hot clay in a single breath-held
-                sweep using folded cotton cloth.
-              </p>
-              <p>
-                Five seconds later, the sheet turns glassy and translucent.
-                Lifted unbroken by hand, brushed with warm clarified cow ghee,
-                dusted with organic Konaseema bellam and roasted nuts, and
-                folded tight—every roll carries an unbroken lineage of rural
-                craftsmanship. REKUYA partners directly with veteran artisans in
-                Atreyapuram &amp; Rajahmundry so batches fold fresh to order and
-                leave within 24 hours.
-              </p>
-            </div>
+            <p className="mt-3.5 text-sm leading-[1.65] text-[#6B584A] sm:mt-5 sm:text-base sm:leading-[1.7]">
+              Before dawn across the Godavari delta, women artisans stoke gentle
+              wood fires beneath inverted clay{" "}
+              <em className="font-serif-display text-base text-[#231710] italic sm:text-lg">
+                kundas
+              </em>
+              , sweeping soaked{" "}
+              <strong className="font-semibold text-[#231710]">
+                MTU-3626 Jaya rice
+              </strong>{" "}
+              in a single five-second stroke. Brushed warm with pure cow ghee
+              and organic bellam, batches leave Atreyapuram within 24 hours.
+            </p>
 
-            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-[rgba(35,23,16,0.12)] pt-8 sm:gap-6">
+            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[rgba(35,23,16,0.12)] pt-6 sm:mt-10 sm:gap-6 sm:pt-8">
               {ARTISAN_STATS.map((stat) => (
                 <div
                   key={stat.id}
-                  className="rounded-[4px] border border-[rgba(35,23,16,0.12)] bg-[#F3EBDC] p-5"
+                  className="rounded-[4px] border border-[rgba(35,23,16,0.12)] bg-[#F3EBDC] p-3.5 sm:p-5"
                 >
                   <div className="grid font-serif-display text-[clamp(2.1rem,3.2vw,2.85rem)] font-semibold leading-none tracking-[-0.02em] text-[#231710] tabular-nums">
                     {/* Invisible width-reserving shadow ensures zero jitter during counter tween */}

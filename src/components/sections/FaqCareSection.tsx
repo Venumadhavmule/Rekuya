@@ -75,14 +75,14 @@ export function FaqCareSection() {
     <section
       ref={sectionRef}
       id="faq-care"
-      className="rekuya-grain-light scroll-mt-20 bg-[#FAF6EE] py-16 sm:py-24"
+      className="rekuya-grain-light scroll-mt-20 bg-[#FAF6EE] py-12 sm:py-24"
     >
       <div className="relative z-10 mx-auto max-w-[1040px] px-4 sm:px-8 lg:px-12">
-        <div className="mb-10 max-w-2xl">
-          <p className="font-mono-stamp text-[11px] font-medium tracking-[0.22em] text-[#8B1E24] uppercase">
+        <div className="mb-6 max-w-2xl sm:mb-10">
+          <p className="font-mono-stamp text-[10.5px] font-medium tracking-[0.2em] text-[#8B1E24] uppercase sm:text-[11px] sm:tracking-[0.22em]">
             CARE, PURITY &amp; DISPATCH
           </p>
-          <h2 className="mt-2 font-serif-display text-[clamp(2rem,3.6vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[#231710]">
+          <h2 className="mt-2 font-serif-display text-[clamp(1.85rem,3.6vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[#231710]">
             Questions Answered Before You Unbox.
           </h2>
         </div>
@@ -98,7 +98,7 @@ export function FaqCareSection() {
                 key={item.id}
                 data-faq-item
                 data-faq-id={item.id}
-                className="py-1"
+                className="py-0.5 sm:py-1"
               >
                 <h3>
                   <button
@@ -107,13 +107,13 @@ export function FaqCareSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.id)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors hover:text-[#8B1E24]"
+                    className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-colors hover:text-[#8B1E24] sm:py-5"
                   >
-                    <div className="flex flex-col gap-1">
-                      <span className="font-mono-stamp text-[10px] tracking-[0.2em] text-[#6B584A] uppercase">
+                    <div className="flex flex-col gap-0.5 sm:gap-1">
+                      <span className="font-mono-stamp text-[9.5px] tracking-[0.18em] text-[#6B584A] uppercase sm:text-[10px] sm:tracking-[0.2em]">
                         {item.tag}
                       </span>
-                      <span className="font-serif-display text-xl font-medium text-[#231710] sm:text-2xl">
+                      <span className="font-serif-display text-[1.12rem] leading-snug font-medium text-[#231710] sm:text-2xl">
                         {item.question}
                       </span>
                     </div>
@@ -145,7 +145,7 @@ export function FaqCareSection() {
                   <div className="overflow-hidden">
                     <div
                       data-faq-content
-                      className="pb-5 pr-10 text-sm leading-[1.7] text-[#6B584A] sm:text-[15px]"
+                      className="pb-4 pr-4 text-xs leading-[1.65] text-[#6B584A] sm:pb-5 sm:pr-10 sm:text-[15px] sm:leading-[1.7]"
                       style={{
                         opacity: isOpen ? 1 : 0,
                         visibility: isOpen ? "visible" : "hidden",

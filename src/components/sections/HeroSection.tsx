@@ -272,7 +272,7 @@ export function HeroSection() {
       ref={heroRef}
       data-hero-section
       aria-label="REKUYA — House of Atreyapuram Heritage Showcase"
-      className="rekuya-grain-dark relative min-h-[100svh] overflow-hidden bg-[#18120E] pt-24 pb-14 text-[#FAF6EE] sm:pb-20 lg:flex lg:items-center lg:pt-24"
+      className="rekuya-grain-dark relative min-h-[100svh] overflow-hidden bg-[#18120E] pt-20 pb-8 text-[#FAF6EE] sm:pt-24 sm:pb-16 lg:flex lg:items-center lg:pb-20"
     >
       {/* Ambient heated-kunda warm radial backdrop */}
       <div
@@ -285,26 +285,26 @@ export function HeroSection() {
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column (~55%): Editorial Typography & Conversion Stack */}
           <div className="lg:col-span-7">
             <div
               data-hero-eyebrow
-              className="gsap-reveal-init inline-flex items-center gap-2.5 rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#241912]/80 px-3.5 py-1.5"
+              className="gsap-reveal-init inline-flex items-center gap-2 rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#241912]/80 px-3 py-1 sm:gap-2.5 sm:px-3.5 sm:py-1.5"
             >
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[#E3B65B] motion-safe:animate-pulse"
+                className="h-1.5 w-1.5 rounded-full bg-[#E3B65B] motion-safe:animate-pulse sm:h-2 sm:w-2"
               />
-              <span className="font-mono-stamp text-[10px] font-medium tracking-[0.2em] text-[#E3B65B] uppercase sm:text-[11px]">
-                GI-TAGGED CRAFT • MADE TO ORDER IN ATREYAPURAM, AP
+              <span className="font-mono-stamp text-[9.5px] font-medium tracking-[0.14em] text-[#E3B65B] uppercase sm:text-[11px] sm:tracking-[0.2em]">
+                GI-TAGGED CRAFT • ATREYAPURAM, AP
               </span>
             </div>
 
             <h1
               ref={headlineRef}
               data-hero-split
-              className="gsap-reveal-init font-serif-display mt-5 pb-[0.12em] text-[clamp(2.7rem,5.2vw,5.15rem)] leading-[1.09] font-medium tracking-[-0.02em] text-[#FAF6EE]"
+              className="gsap-reveal-init font-serif-display mt-3.5 pb-[0.12em] text-[clamp(2.15rem,5.2vw,5.15rem)] leading-[1.06] font-medium tracking-[-0.02em] text-[#FAF6EE] sm:mt-5 sm:leading-[1.09]"
             >
               The Melt-in-Your-Mouth Heritage of Atreyapuram,{" "}
               <span className="font-normal italic text-[#E3B65B]">
@@ -314,17 +314,17 @@ export function HeroSection() {
 
             <p
               data-hero-sub
-              className="gsap-reveal-init mt-5 max-w-[54ch] text-base leading-[1.65] text-[#C9BCAE] sm:text-[17px]"
+              className="gsap-reveal-init mt-2.5 max-w-[54ch] text-[14px] leading-[1.55] text-[#C9BCAE] sm:mt-5 sm:text-[17px] sm:leading-[1.65]"
             >
               Handcrafted paper-thin Jaya rice sheets folded by hand with 100%
               pure cow ghee, organic jaggery, and roasted dry fruits. Zero
-              preservatives. Zero shortcuts.
+              preservatives.
             </p>
 
-            {/* Primary & Secondary Conversion CTAs */}
+            {/* Primary & Secondary Conversion CTAs (Side-by-side compact above fold on mobile) */}
             <div
               data-hero-cta-group
-              className="gsap-reveal-init mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4"
+              className="gsap-reveal-init mt-4 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4"
             >
               <button
                 ref={magneticBtnRef}
@@ -336,7 +336,7 @@ export function HeroSection() {
                 <span
                   ref={magneticSurfaceRef}
                   data-magnetic-surface
-                  className="relative inline-flex items-center justify-center overflow-hidden rounded-[4px] bg-[#C8922E] px-6 py-3.5 text-sm font-semibold tracking-[0.04em] text-[#18120E] transition-colors duration-200 group-hover:bg-[#E3B65B]"
+                  className="relative inline-flex min-h-[44px] w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#C8922E] px-3 py-2.5 text-[13px] font-semibold tracking-[0.02em] text-[#18120E] transition-colors duration-200 group-hover:bg-[#E3B65B] sm:w-auto sm:px-6 sm:py-3.5 sm:text-sm sm:tracking-[0.04em]"
                 >
                   <span
                     aria-hidden="true"
@@ -345,10 +345,10 @@ export function HeroSection() {
                   <span
                     ref={magneticLabelRef}
                     data-magnetic-label
-                    className="relative z-10 inline-flex items-center gap-2.5"
+                    className="relative z-10 inline-flex items-center gap-1.5 sm:gap-2.5"
                   >
                     <span>Shop Fresh Boxes</span>
-                    <ArrowRight className="h-4 w-4 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5 sm:h-4 sm:w-4" />
                   </span>
                 </span>
               </button>
@@ -356,16 +356,16 @@ export function HeroSection() {
               <button
                 type="button"
                 onClick={() => handleScrollToSection("craft-sequence", 0)}
-                className="inline-flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-[rgba(250,246,238,0.24)] bg-[#FAF6EE]/[0.04] px-5 py-3.5 text-sm font-medium tracking-[0.03em] text-[#FAF6EE] transition-colors hover:border-[#E3B65B] hover:bg-[#FAF6EE]/[0.08] hover:text-[#E3B65B]"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[rgba(250,246,238,0.24)] bg-[#FAF6EE]/[0.04] px-3 py-2.5 text-[13px] font-medium tracking-[0.02em] text-[#FAF6EE] transition-colors hover:border-[#E3B65B] hover:bg-[#FAF6EE]/[0.08] hover:text-[#E3B65B] sm:gap-2.5 sm:px-5 sm:py-3.5 sm:text-sm sm:tracking-[0.03em]"
               >
-                <span>See How It&apos;s Folded</span>
-                <ArrowDown className="h-4 w-4 stroke-[1.5]" />
+                <span>How It&apos;s Folded</span>
+                <ArrowDown className="h-3.5 w-3.5 shrink-0 stroke-[1.5] sm:h-4 sm:w-4" />
               </button>
             </div>
 
             <div
               data-hero-trust
-              className="gsap-reveal-init mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[rgba(250,246,238,0.12)] pt-4 text-xs text-[#C9BCAE]"
+              className="gsap-reveal-init mt-3.5 hidden flex-wrap items-center gap-x-4 gap-y-2 border-t border-[rgba(250,246,238,0.12)] pt-3.5 text-xs text-[#C9BCAE] sm:mt-6 sm:flex sm:pt-4"
             >
               <span>
                 Dispatched within 24 hrs • Break-proof 3-layer box • Pan-India
@@ -382,7 +382,7 @@ export function HeroSection() {
             <div data-hero-platter-parallax className="relative">
               <div
                 data-hero-platter
-                className="gsap-reveal-init relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#241912]"
+                className="gsap-reveal-init relative aspect-[16/10] w-full overflow-hidden rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#241912] sm:aspect-[4/3]"
               >
                 <Image
                   src={assetUrl("/images/hero-platter.png")}
@@ -420,43 +420,43 @@ export function HeroSection() {
                 </div>
               </div>
 
-              {/* Dual Glassmorphic Micro-Tags (stacked cleanly below on 390px, floating parallax on sm+) */}
+              {/* Dual Glassmorphic Micro-Tags (side-by-side compact on 390px, floating parallax on sm+) */}
               <div
                 data-hero-float-parallax
-                className="mt-3 grid grid-cols-1 gap-2.5 sm:pointer-events-none sm:absolute sm:inset-x-4 sm:-bottom-5 sm:mt-0 sm:grid-cols-2 sm:gap-3"
+                className="mt-2.5 grid grid-cols-2 gap-2 sm:pointer-events-none sm:absolute sm:inset-x-4 sm:-bottom-5 sm:mt-0 sm:gap-3"
               >
                 <div
                   data-hero-float-tag
-                  className="gsap-reveal-init pointer-events-auto flex items-center gap-2.5 rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#18120E]/88 px-3.5 py-2.5 backdrop-blur-md"
+                  className="gsap-reveal-init pointer-events-auto flex items-center gap-2 rounded-[4px] border border-[rgba(200,146,46,0.34)] bg-[#18120E]/88 px-2.5 py-2 backdrop-blur-md sm:gap-2.5 sm:px-3.5 sm:py-2.5"
                 >
                   <Sparkles
-                    className="h-4 w-4 shrink-0 stroke-[1.5] text-[#E3B65B]"
+                    className="h-3.5 w-3.5 shrink-0 stroke-[1.5] text-[#E3B65B] sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
-                  <div>
-                    <p className="text-xs font-semibold text-[#FAF6EE]">
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-semibold text-[#FAF6EE] sm:text-xs">
                       100% Pure Cow Ghee
                     </p>
-                    <p className="font-mono-stamp text-[9px] tracking-[0.12em] text-[#C9BCAE] uppercase">
-                      0% Vanaspati • 0% Palm Oil
+                    <p className="font-mono-stamp truncate text-[8.5px] tracking-[0.08em] text-[#C9BCAE] uppercase sm:text-[9px] sm:tracking-[0.12em]">
+                      0% Vanaspati • 0% Palm
                     </p>
                   </div>
                 </div>
 
                 <div
                   data-hero-float-tag
-                  className="gsap-reveal-init pointer-events-auto flex items-center gap-2.5 rounded-[4px] border border-[rgba(250,246,238,0.16)] bg-[#18120E]/88 px-3.5 py-2.5 backdrop-blur-md"
+                  className="gsap-reveal-init pointer-events-auto flex items-center gap-2 rounded-[4px] border border-[rgba(250,246,238,0.16)] bg-[#18120E]/88 px-2.5 py-2 backdrop-blur-md sm:gap-2.5 sm:px-3.5 sm:py-2.5"
                 >
                   <ShieldCheck
-                    className="h-4 w-4 shrink-0 stroke-[1.5] text-[#E3B65B]"
+                    className="h-3.5 w-3.5 shrink-0 stroke-[1.5] text-[#E3B65B] sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
-                  <div>
-                    <p className="text-xs font-semibold text-[#FAF6EE]">
-                      Zero Breakage Guarantee
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-semibold text-[#FAF6EE] sm:text-xs">
+                      Zero Breakage
                     </p>
-                    <p className="font-mono-stamp text-[9px] tracking-[0.14em] text-[#C9BCAE] uppercase">
-                      3-Layer Snug Cavity Shield
+                    <p className="font-mono-stamp truncate text-[8.5px] tracking-[0.08em] text-[#C9BCAE] uppercase sm:text-[9px] sm:tracking-[0.14em]">
+                      3-Layer Cavity Shield
                     </p>
                   </div>
                 </div>

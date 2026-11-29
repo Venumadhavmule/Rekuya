@@ -13,7 +13,7 @@ export const TRUST_PILLARS: readonly TrustPillar[] = [
     eyebrow: "2023 GI-TAGGED HERITAGE",
     title: "Direct From Atreyapuram",
     description:
-      "Handcrafted exclusively by veteran women artisans in Atreyapuram & Rajahmundry—never warehouse-aged stock.",
+      "Handfolded in Atreyapuram by women artisans—never warehouse stock.",
   },
   {
     id: "pure-ghee",
@@ -22,7 +22,7 @@ export const TRUST_PILLARS: readonly TrustPillar[] = [
     eyebrow: "PURITY PROMISE",
     title: "100% Pure Cow Ghee",
     description:
-      "Slow-clarified desi cow ghee only. Strictly 0% vanaspati, 0% dalda, and 0% refined palm oil.",
+      "Clarified desi cow ghee only. Zero vanaspati or palm oil.",
   },
   {
     id: "zero-preservatives",
@@ -30,7 +30,7 @@ export const TRUST_PILLARS: readonly TrustPillar[] = [
     eyebrow: "MADE TO ORDER",
     title: "Zero Preservatives",
     description:
-      "Stone-ground Konaseema Jaya rice, unrefined palm jaggery, and dry fruits folded fresh upon your order.",
+      "Konaseema Jaya rice, organic bellam & nuts folded fresh per order.",
   },
   {
     id: "zero-crumble",
@@ -38,7 +38,7 @@ export const TRUST_PILLARS: readonly TrustPillar[] = [
     eyebrow: "TRANSIT GUARANTEE",
     title: "Zero-Crumble Shield",
     description:
-      "3-layer butter-paper, molded cavity tray, and rigid box armor backed by our full breakage replacement guarantee.",
+      "3-layer cavity armor backed by free breakage replacement.",
   },
 ] as readonly (TrustPillar & { iconNameAlt?: never })[];
 
@@ -56,7 +56,7 @@ export const PACKAGING_TIERS: readonly PackagingTier[] = [
     title: "Individual Butter-Paper Collar",
     subtitle: "Aroma-Locked Moisture Barrier",
     description:
-      "Each crisp roll is cradled in food-grade unbleached parchment butter paper to lock in warm ghee aroma and lock out coastal humidity.",
+      "Food-grade parchment wraps each roll to seal warm ghee aroma and block coastal humidity.",
     specTag: "Food-Grade Parchment • Anti-Humidity Seal",
   },
   {
@@ -64,7 +64,7 @@ export const PACKAGING_TIERS: readonly PackagingTier[] = [
     title: "Precision-Molded Cavity Tray",
     subtitle: "Zero Side-to-Side Movement",
     description:
-      "Custom form-fitted slots suspend every cylinder independently so zero stacking weight ever presses on delicate paper-thin edges.",
+      "Form-fitted individual slots suspend every cylinder so zero pieces collide or rub.",
     specTag: "10-Slot Immobilizing Cradle",
   },
   {
@@ -72,7 +72,7 @@ export const PACKAGING_TIERS: readonly PackagingTier[] = [
     title: "Rigid Heirloom Box + Corrugated Armor",
     subtitle: "Pan-India & Global Air Transit Ready",
     description:
-      "Thick keepsake box sealed inside a double-wall corrugated shipper with corner shock absorbers—covered 100% by our Zero-Crumble Guarantee.",
+      "Keepsake box inside a double-wall corner-cushioned shipper—100% covered against transit damage.",
     specTag: "Zero-Crumble Replacement Guarantee",
   },
 ] as const;
@@ -93,7 +93,7 @@ export const ARTISAN_STATS: readonly ArtisanStat[] = [
     displayFinal: "400+",
     suffix: "+",
     label: "Years of Craft Heritage",
-    detail: "Passed down across generations of Konaseema households.",
+    detail: "Passed across Konaseema artisan families.",
   },
   {
     id: "women-artisans",
@@ -101,7 +101,7 @@ export const ARTISAN_STATS: readonly ArtisanStat[] = [
     displayFinal: "100%",
     suffix: "%",
     label: "Women-Artisan Handfolded",
-    detail: "Direct fair-trade partnerships in Atreyapuram & Rajahmundry.",
+    detail: "Direct Atreyapuram & Rajahmundry households.",
   },
   {
     id: "zero-preservatives",
@@ -109,7 +109,7 @@ export const ARTISAN_STATS: readonly ArtisanStat[] = [
     displayFinal: "0%",
     suffix: "%",
     label: "Preservatives or Palm Oil",
-    detail: "Only Jaya rice, pure cow ghee, organic jaggery, and nuts.",
+    detail: "Jaya rice, pure cow ghee, bellam & nuts only.",
   },
   {
     id: "dispatch-window",
@@ -117,6 +117,6 @@ export const ARTISAN_STATS: readonly ArtisanStat[] = [
     displayFinal: "24 Hr",
     suffix: " Hr",
     label: "Fold-to-Dispatch Window",
-    detail: "Made to order and shipped express across India & worldwide.",
+    detail: "Folded fresh to order; express dispatched.",
   },
 ] as const;

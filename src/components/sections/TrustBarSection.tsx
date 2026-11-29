@@ -73,35 +73,35 @@ export function TrustBarSection() {
     <section
       ref={sectionRef}
       aria-label="Purity and Origin Guarantees"
-      className="rekuya-grain-light border-y border-[rgba(35,23,16,0.12)] bg-[#FAF6EE] py-12 sm:py-16"
+      className="rekuya-grain-light border-y border-[rgba(35,23,16,0.12)] bg-[#FAF6EE] py-8 sm:py-16"
     >
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 divide-y divide-[rgba(35,23,16,0.12)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-[rgba(35,23,16,0.12)]">
           {TRUST_PILLARS.map((pillar, idx) => (
             <article
               key={pillar.id}
               data-trust-item
-              className={`gsap-reveal-init flex flex-col gap-3 py-6 sm:px-6 lg:py-2 ${
+              className={`gsap-reveal-init flex flex-col gap-2 p-3.5 sm:gap-3 sm:p-5 lg:px-6 lg:py-2 ${
                 idx === 0 ? "lg:pl-0" : ""
               } ${idx === TRUST_PILLARS.length - 1 ? "lg:pr-0" : ""} ${
-                idx >= 2 ? "sm:border-t sm:border-[rgba(35,23,16,0.12)] lg:border-t-0" : ""
-              } ${idx % 2 === 1 ? "sm:border-l sm:border-[rgba(35,23,16,0.12)] lg:border-l" : ""}`}
+                idx >= 2 ? "border-t border-[rgba(35,23,16,0.12)] lg:border-t-0" : ""
+              } ${idx % 2 === 1 ? "border-l border-[rgba(35,23,16,0.12)] lg:border-l" : ""}`}
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[rgba(35,23,16,0.12)] bg-[#F3EBDC]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[rgba(35,23,16,0.12)] bg-[#F3EBDC] sm:h-9 sm:w-9">
                   <PillarIcon name={pillar.iconName} />
                 </span>
                 <span className="font-mono-stamp text-[10px] tracking-[0.2em] text-[#6B584A]">
                   0{idx + 1}
                 </span>
               </div>
-              <p className="font-mono-stamp text-[10px] font-medium tracking-[0.22em] text-[#8B1E24] uppercase">
+              <p className="font-mono-stamp text-[9px] font-medium tracking-[0.16em] text-[#8B1E24] uppercase sm:text-[10px] sm:tracking-[0.22em]">
                 {pillar.eyebrow}
               </p>
-              <h2 className="font-serif-display text-2xl font-medium tracking-[-0.015em] text-[#231710]">
+              <h2 className="font-serif-display text-lg font-medium leading-tight tracking-[-0.015em] text-[#231710] sm:text-2xl">
                 {pillar.title}
               </h2>
-              <p className="text-sm leading-[1.6] text-[#6B584A]">
+              <p className="text-xs leading-[1.5] text-[#6B584A] sm:text-sm sm:leading-[1.6]">
                 {pillar.description}
               </p>
             </article>

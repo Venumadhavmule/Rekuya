@@ -131,9 +131,9 @@ export function VariantCard({
         ) : null}
       </div>
 
-      {/* 1:1 Image Frame — GPU Hover Zoom Strictly on Inner [data-card-media] */}
+      {/* Image Frame — Compact 16:11 on small mobile to prevent 14-screen fatigue, 1:1 on sm+ */}
       <div
-        className="relative aspect-square w-full overflow-hidden border-b border-[rgba(35,23,16,0.08)]"
+        className="relative aspect-[16/11] w-full overflow-hidden border-b border-[rgba(35,23,16,0.08)] sm:aspect-square"
         style={{ backgroundColor: variant.tintHex }}
       >
         <div
@@ -151,19 +151,19 @@ export function VariantCard({
       </div>
 
       {/* Editorial Body & Sensory Spec */}
-      <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-        <div className="space-y-3">
+      <div className="flex flex-1 flex-col justify-between gap-2.5 p-4 sm:gap-4 sm:p-5">
+        <div className="space-y-2 sm:space-y-3">
           <div>
-            <h3 className="font-serif-display text-[1.45rem] font-semibold leading-tight tracking-[-0.015em] text-[#231710]">
+            <h3 className="font-serif-display text-[1.35rem] font-semibold leading-tight tracking-[-0.015em] text-[#231710] sm:text-[1.45rem]">
               {variant.name}
             </h3>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#6B584A]">
+            <p className="mt-1 text-[13px] leading-snug text-[#6B584A] sm:mt-1.5 sm:text-[13.5px] sm:leading-relaxed">
               {variant.ingredientsHook}
             </p>
           </div>
 
           {/* Sweetness / Crunch & Shelf-Life Meta */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-y border-[rgba(35,23,16,0.08)] py-2.5 text-[11px] text-[#6B584A]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-[rgba(35,23,16,0.08)] py-1.5 text-[11px] text-[#6B584A] sm:py-2.5">
             <span>
               Sweetness:{" "}
               <strong className="font-semibold text-[#231710]">
@@ -231,7 +231,7 @@ export function VariantCard({
                         setSweetener(opt.value);
                         handlePreview();
                       }}
-                      className={`rounded-[4px] border px-2.5 py-2 text-xs font-medium transition-colors ${
+                      className={`min-h-[42px] rounded-[4px] border px-2.5 py-2 text-xs font-medium transition-colors ${
                         isActive
                           ? "border-[#231710] bg-[#231710] text-[#FAF6EE]"
                           : "border-[rgba(35,23,16,0.16)] bg-[#F3EBDC]/60 text-[#231710] hover:border-[rgba(35,23,16,0.35)]"
@@ -330,7 +330,7 @@ export function VariantCard({
           <button
             type="button"
             onClick={handleAdd}
-            className={`flex w-full items-center justify-center gap-2 rounded-[4px] px-4 py-3 text-sm font-semibold tracking-wide transition-colors ${
+            className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[4px] px-4 py-3 text-sm font-semibold tracking-wide transition-colors ${
               justAdded
                 ? "bg-[#0F4C5C] text-[#FAF6EE]"
                 : "bg-[#231710] text-[#FAF6EE] hover:bg-[#18120E]"
@@ -351,8 +351,8 @@ export function VariantCard({
             )}
           </button>
 
-          {/* 1-Line Friction Remover */}
-          <p className="text-center text-[11px] text-[#6B584A]">
+          {/* 1-Line Friction Remover (Desktop & Tablet) */}
+          <p className="hidden text-center text-[11px] text-[#6B584A] sm:block">
             {packSize === 20
               ? `Saves ${formatInr(savingsAmount)} • `
               : "Made to order • "}
