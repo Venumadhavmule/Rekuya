@@ -140,8 +140,9 @@ export function CraftSequenceSection() {
         gsap.set("[data-craft-act1-wrap]", { autoAlpha: 1, scale: 1 });
         gsap.set("[data-craft-fire-photo]", { scale: 1.04 });
         gsap.set("[data-craft-batter-wipe]", {
-          clipPath: "inset(0 100% 0 0)",
-          autoAlpha: 1,
+          autoAlpha: 0,
+          xPercent: -2.5,
+          scale: 1.03,
         });
 
         // Act 2: Real Peel Photo
@@ -248,11 +249,13 @@ export function CraftSequenceSection() {
           .to(
             "[data-craft-batter-wipe]",
             {
-              clipPath: "inset(0 0% 0 0)",
-              duration: 1.15,
-              ease: "power2.inOut",
+              autoAlpha: 1,
+              xPercent: 0,
+              scale: 1,
+              duration: 0.92,
+              ease: SILK_EASE,
             },
-            0.32
+            0.38
           );
 
         // ============================================================
@@ -360,26 +363,36 @@ export function CraftSequenceSection() {
             5.12
           )
           .to(
+            "[data-craft-ghee-bed]",
+            {
+              autoAlpha: 0.44,
+              scale: 0.985,
+              duration: 0.55,
+              ease: "power2.out",
+            },
+            4.92
+          )
+          .to(
             "[data-craft-reku-2-veil]",
             {
               yPercent: 0,
               rotationX: 0,
               scale: 1,
-              autoAlpha: 0.84,
-              duration: 0.85,
+              autoAlpha: 0.96,
+              duration: 0.62,
               ease: SILK_EASE,
             },
-            5.1
+            4.92
           )
           .to(
             "[data-craft-ghee-kiss-2]",
             {
-              clipPath: "circle(58% at 50% 50%)",
-              autoAlpha: 0.65,
-              duration: 0.55,
+              clipPath: "circle(56% at 50% 50%)",
+              autoAlpha: 0.72,
+              duration: 0.5,
               ease: SILK_EASE,
             },
-            5.75
+            5.38
           );
 
         // ============================================================
@@ -564,7 +577,7 @@ export function CraftSequenceSection() {
         id="craft-sequence"
         data-craft-section
         aria-label="How Atreyapuram Pootharekulu Is Handcrafted"
-        className="rekuya-grain-dark relative bg-[#18120E] py-16 text-[#FAF6EE] sm:py-24"
+        className="rekuya-grain-dark scroll-mt-20 relative bg-[#18120E] pt-28 pb-20 text-[#FAF6EE] sm:pt-32 sm:pb-24"
       >
         <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
           <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[rgba(250,246,238,0.14)] pb-6 md:flex-row md:items-end">
@@ -882,12 +895,12 @@ export function CraftSequenceSection() {
                     <div
                       data-craft-reku-2-veil
                       aria-hidden="true"
-                      className="absolute inset-0 will-change-transform"
+                      className="absolute inset-0 will-change-transform drop-shadow-[0_10px_28px_rgba(0,0,0,0.65)]"
                       style={{
                         WebkitMaskImage:
-                          "radial-gradient(ellipse 46% 42% at 50% 54%, rgba(0,0,0,0.96) 44%, rgba(0,0,0,0.72) 68%, transparent 93%)",
+                          "radial-gradient(ellipse 46% 43% at 50% 52%, rgba(0,0,0,0.98) 66%, rgba(0,0,0,0.88) 77%, rgba(0,0,0,0.34) 88%, transparent 94%)",
                         maskImage:
-                          "radial-gradient(ellipse 46% 42% at 50% 54%, rgba(0,0,0,0.96) 44%, rgba(0,0,0,0.72) 68%, transparent 93%)",
+                          "radial-gradient(ellipse 46% 43% at 50% 52%, rgba(0,0,0,0.98) 66%, rgba(0,0,0,0.88) 77%, rgba(0,0,0,0.34) 88%, transparent 94%)",
                       }}
                     >
                       <Image
@@ -895,14 +908,14 @@ export function CraftSequenceSection() {
                         alt=""
                         fill
                         sizes="(max-width: 1024px) 92vw, 610px"
-                        className="object-cover opacity-80"
+                        className="object-cover opacity-95"
                       />
                       <div
                         data-craft-ghee-kiss-2
                         className="absolute inset-0"
                         style={{
                           background:
-                            "radial-gradient(circle at 52% 52%, rgba(227,182,91,0.45) 0%, rgba(200,146,46,0.16) 52%, transparent 80%)",
+                            "radial-gradient(circle at 50% 52%, rgba(227,182,91,0.42) 0%, rgba(200,146,46,0.16) 48%, rgba(250,246,238,0.12) 72%, transparent 86%)",
                         }}
                       />
                     </div>

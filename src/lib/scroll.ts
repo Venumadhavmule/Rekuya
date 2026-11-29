@@ -12,9 +12,10 @@ export function scrollToSectionById(sectionId: string, offsetY = 80): void {
   ).matches;
 
   if (reduceMotion) {
+    const effectiveOffset = offsetY === 0 ? 80 : offsetY;
     const top = Math.max(
       0,
-      target.getBoundingClientRect().top + window.scrollY - offsetY
+      target.getBoundingClientRect().top + window.scrollY - effectiveOffset
     );
     window.scrollTo({ top, behavior: "auto" });
     return;

@@ -13,7 +13,7 @@ import {
 import { useStore, type BulkModalPrefill } from "@/context/StoreContext";
 import { VARIANTS } from "@/data/variants";
 import { buildBulkWhatsAppMessage, buildWhatsAppUrl } from "@/lib/format";
-import { gsap, SILK_EASE, useGSAP } from "@/lib/gsap";
+import { useDialogMotion } from "@/lib/useDialogMotion";
 import type {
   BulkOccasion,
   BulkQuantityTier,
@@ -364,82 +364,14 @@ export function BulkConciergeModal() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const wasOpenRef = useRef<boolean>(false);
 
-  useGSAP(
-    () => {
-      const overlay = overlayRef.current;
-      const dialog = dialogRef.current;
-      if (!overlay || !dialog) return;
-
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      if (!isBulkModalOpen && !wasOpenRef.current) {
-        gsap.set(overlay, { autoAlpha: 0, pointerEvents: "none" });
-        return;
-      }
-
-      if (isBulkModalOpen) {
-        wasOpenRef.current = true;
-
-        if (reducedMotion) {
-          gsap.set(overlay, { autoAlpha: 1, pointerEvents: "auto" });
-          gsap.set(dialog, { autoAlpha: 1, y: 0, scale: 1 });
-        } else {
-          gsap.set(overlay, { pointerEvents: "auto" });
-          gsap.to(overlay, {
-            autoAlpha: 1,
-            duration: 0.24,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-          gsap.fromTo(
-            dialog,
-            { autoAlpha: 0, y: 14, scale: 0.97 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.34,
-              ease: SILK_EASE,
-              clearProps: "transform",
-              overwrite: "auto",
-            }
-          );
-        }
-
-        requestAnimationFrame(() => {
-          closeBtnRef.current?.focus();
-        });
-      } else if (wasOpenRef.current) {
-        wasOpenRef.current = false;
-
-        if (reducedMotion) {
-          gsap.set(overlay, { autoAlpha: 0, pointerEvents: "none" });
-        } else {
-          gsap.to(dialog, {
-            autoAlpha: 0,
-            y: 10,
-            scale: 0.98,
-            duration: 0.2,
-            ease: "power2.in",
-            overwrite: "auto",
-          });
-          gsap.to(overlay, {
-            autoAlpha: 0,
-            pointerEvents: "none",
-            duration: 0.22,
-            delay: 0.03,
-            ease: "power2.in",
-            overwrite: "auto",
-          });
-        }
-      }
-    },
-    { scope: overlayRef, dependencies: [isBulkModalOpen] }
-  );
+  useDialogMotion({
+    isOpen: isBulkModalOpen,
+    variant: "modal",
+    overlayRef,
+    surfaceRef: dialogRef,
+    initialFocusRef: closeBtnRef,
+  });
 
   useEffect(() => {
     if (!isBulkModalOpen) return;
@@ -496,7 +428,9 @@ export function BulkConciergeModal() {
           closeBulkModal();
         }
       }}
-      className="invisible fixed inset-0 z-50 flex items-center justify-center bg-[#18120E]/78 p-4 opacity-0"
+      className={`invisible fixed inset-0 z-50 flex items-center justify-center bg-[#18120E]/78 p-4 opacity-0 ${
+        isBulkModalOpen ? "pointer-events-auto" : "pointer-events-none"
+      }`}
     >
       <div
         ref={dialogRef}

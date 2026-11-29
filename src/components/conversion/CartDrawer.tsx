@@ -25,8 +25,8 @@ import {
   formatInr,
   formatWeightKg,
 } from "@/lib/format";
-import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToSectionById } from "@/lib/scroll";
+import { useDialogMotion } from "@/lib/useDialogMotion";
 
 function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
   if (!container) return [];
@@ -63,75 +63,14 @@ export function CartDrawer() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const wasOpenRef = useRef<boolean>(false);
 
-  useGSAP(
-    () => {
-      const overlay = overlayRef.current;
-      const panel = panelRef.current;
-      if (!overlay || !panel) return;
-
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      if (!isCartOpen && !wasOpenRef.current) {
-        gsap.set(overlay, { autoAlpha: 0, pointerEvents: "none" });
-        gsap.set(panel, { xPercent: 100 });
-        return;
-      }
-
-      if (isCartOpen) {
-        wasOpenRef.current = true;
-
-        if (reducedMotion) {
-          gsap.set(overlay, { autoAlpha: 1, pointerEvents: "auto" });
-          gsap.set(panel, { xPercent: 0 });
-        } else {
-          gsap.set(overlay, { pointerEvents: "auto" });
-          gsap.to(overlay, {
-            autoAlpha: 1,
-            duration: 0.24,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-          gsap.to(panel, {
-            xPercent: 0,
-            duration: 0.28,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        }
-
-        requestAnimationFrame(() => {
-          closeBtnRef.current?.focus();
-        });
-      } else if (wasOpenRef.current) {
-        wasOpenRef.current = false;
-
-        if (reducedMotion) {
-          gsap.set(panel, { xPercent: 100 });
-          gsap.set(overlay, { autoAlpha: 0, pointerEvents: "none" });
-        } else {
-          gsap.to(panel, {
-            xPercent: 100,
-            duration: 0.28,
-            ease: "power2.in",
-            overwrite: "auto",
-          });
-          gsap.to(overlay, {
-            autoAlpha: 0,
-            pointerEvents: "none",
-            duration: 0.24,
-            delay: 0.04,
-            ease: "power2.in",
-            overwrite: "auto",
-          });
-        }
-      }
-    },
-    { scope: overlayRef, dependencies: [isCartOpen] }
-  );
+  useDialogMotion({
+    isOpen: isCartOpen,
+    variant: "drawer",
+    overlayRef,
+    surfaceRef: panelRef,
+    initialFocusRef: closeBtnRef,
+  });
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -198,7 +137,9 @@ export function CartDrawer() {
           closeCart();
         }
       }}
-      className="invisible fixed inset-0 z-50 flex justify-end bg-[#18120E]/74 opacity-0"
+      className={`invisible fixed inset-0 z-50 flex justify-end bg-[#18120E]/74 opacity-0 ${
+        isCartOpen ? "pointer-events-auto" : "pointer-events-none"
+      }`}
     >
       <div
         ref={panelRef}

@@ -56,6 +56,11 @@ export function CraftRoll3DCanvas({
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      onFallback?.();
+    };
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -275,6 +280,10 @@ export function CraftRoll3DCanvas({
     return () => {
       disposed = true;
       ro.disconnect();
+      renderer.domElement.removeEventListener(
+        "webglcontextlost",
+        handleContextLost
+      );
       sheetGeo.dispose();
       fillingGeo.dispose();
       sheetMat.dispose();
