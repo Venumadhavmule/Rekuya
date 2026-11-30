@@ -131,13 +131,17 @@ export function CraftRoll3DCanvas({
 
     const applyDeformation = (pRaw: number) => {
       const p = Math.max(0, Math.min(1, pRaw));
-      // Finish inward hem fold completely across center before active spiral coiling reaches midway
-      const tuckPhase = Math.max(0, Math.min(1, p / 0.34));
-      const tuckSmooth = tuckPhase * tuckPhase * (3 - 2 * tuckPhase);
+      // Smooth continuous hem tuck (0..0.36) overlapped cleanly into spiral roll (0.30..1.00)
+      const tuckPhase = Math.max(0, Math.min(1, p / 0.36));
+      const tuckSmooth =
+        tuckPhase < 0.5
+          ? 2 * tuckPhase * tuckPhase
+          : 1 - Math.pow(-2 * tuckPhase + 2, 2) / 2;
       const rollPhase = Math.max(0, Math.min(1, (p - 0.3) / 0.7));
-      const rollSmooth = rollPhase * rollPhase * (3 - 2 * rollPhase);
+      // Mild easing on coil start/finish without stalling middle scrub progress
+      const rollSmooth = rollPhase * 0.65 + (rollPhase * rollPhase * (3 - 2 * rollPhase)) * 0.35;
 
-      const flapStartX = SHEET_WIDTH * 0.245; // outer ~25.5% on each side folds right to center overlap
+      const flapStartX = SHEET_WIDTH * 0.242; // outer ~25.8% on each side folds right to center overlap
       const tuckAngleMax = Math.PI; // flat 180-deg artisanal tuck
 
       const deformGeometry = (
@@ -207,24 +211,24 @@ export function CraftRoll3DCanvas({
       deformGeometry(sheetGeo, sheetBasePos, 0, true);
       deformGeometry(fillingGeo, fillingBasePos, 0.012, false);
 
-      // Center the forming cylinder smoothly as it completes toward Act 6 lock-in
-      group.position.z = rollSmooth * 0.42;
-      group.position.y = rollSmooth * 0.06;
-      group.rotation.y = Math.sin(rollSmooth * Math.PI) * 0.08;
+      // Keep the coiling cylinder centered cleanly toward world origin (0, 0) for seamless Act 6 handoff
+      group.position.z = rollSmooth * (SHEET_HEIGHT * 0.52);
+      group.position.y = 0;
+      group.rotation.y = Math.sin(rollSmooth * Math.PI) * 0.05;
 
       camera.position.set(
         0,
-        2.45 - rollSmooth * 0.6,
-        3.5 - rollSmooth * 0.38
+        2.35 - rollSmooth * 0.35,
+        3.4 - rollSmooth * 0.28
       );
-      camera.lookAt(0, 0.08 + rollSmooth * 0.06, 0);
+      camera.lookAt(0, 0.06, 0);
     };
 
     const renderNow = (force = false) => {
       if (disposed) return;
       if (!force && !activeRef.current) return;
       const p = rollProgressRef.current;
-      if (!force && Math.abs(p - lastRenderedProgress) < 0.0005) return;
+      if (!force && Math.abs(p - lastRenderedProgress) < 0.0001) return;
       lastRenderedProgress = p;
       applyDeformation(p);
       renderer.render(scene, camera);

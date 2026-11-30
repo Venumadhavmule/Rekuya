@@ -7,8 +7,8 @@ import { gsap, ScrollTrigger, SILK_EASE, useGSAP } from "@/lib/gsap";
 import { CraftStage } from "./CraftStage";
 import styles from "./CraftSequenceSection.module.css";
 
-const ACT_STARTS = [0, 16, 32, 50, 65, 82] as const;
-const ACT_STILLS = [12, 24, 46, 59, 73, 100] as const;
+const ACT_STARTS = [0, 16, 32, 48, 63, 82] as const;
+const ACT_STILLS = [12, 24, 43, 57, 73, 100] as const;
 
 export function CraftSequenceSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -75,11 +75,11 @@ export function CraftSequenceSection() {
         gsap.set(gheeSheen, { xPercent: -45, autoAlpha: 0 });
         gsap.set(veil, { yPercent: -6, scale: 1.06 });
         gsap.set(veilGlow, { scale: 0.85, autoAlpha: 0 });
-        gsap.set(stage3d, { scale: 0.98, yPercent: 6 });
+        gsap.set(stage3d, { scale: 1, yPercent: 0 });
         gsap.set(box, { scale: 1.04 });
         gsap.set(slot, { autoAlpha: 0.8 });
-        // Horizontal rolled presentation matching WebGL finish before rotating upright into Slot #10
-        gsap.set(roll, { scale: 1.55, rotation: -90, xPercent: -60, yPercent: -10 });
+        // Centered horizontally at exact (50%, 47%) coordinate & width (~340px) of finished 3D coil
+        gsap.set(roll, { scale: 2.68, rotation: -90, xPercent: 0, yPercent: -35 });
         gsap.set(rail, { scaleX: 0 });
         gsap.set(order, { autoAlpha: 0 });
         gsap.set(hint, { autoAlpha: 1 });
@@ -125,28 +125,28 @@ export function CraftSequenceSection() {
           .to(veil, { autoAlpha: 0.88, yPercent: 0, scale: 0.98, duration: 8, ease: SILK_EASE }, "layer")
           .to(veilGlow, { scale: 1.02, autoAlpha: 0.45, duration: 6, ease: SILK_EASE }, 55)
 
-          // Act 5: Hand-folded hems & Archimedean spiral coil in live Three.js
-          .to([fill, veil], { autoAlpha: 0, duration: 5 }, "roll")
-          .to(slate, { autoAlpha: 1, duration: 5 }, "roll")
-          .to(stage3d, { autoAlpha: 1, scale: 1, duration: 4, ease: SILK_EASE }, "roll")
-          .to(roll3DState, { progress: 1, duration: 13, ease: SILK_EASE }, 66)
+          // Act 5: Hand-folded hems & Archimedean spiral coil in live Three.js (linear for continuous scrub!)
+          .to([fill, veil], { autoAlpha: 0, duration: 3.2 }, 62.5)
+          .to(slate, { autoAlpha: 1, duration: 3.2 }, 62.5)
+          .to(stage3d, { autoAlpha: 1, duration: 2.5 }, 63)
+          .to(roll3DState, { progress: 1, duration: 17.5, ease: "none" }, 63.8)
 
-          // Seamless handoff from 3D coiled roll -> crisp real studio roll photo at t=79..82
-          .to(roll, { autoAlpha: 1, duration: 2.5 }, 79)
-          .to(stage3d, { autoAlpha: 0, duration: 2.5 }, 80)
+          // Coincident 1:1 crossfade at exact cylinder position/width from finished 3D roll -> studio roll
+          .to(roll, { autoAlpha: 1, duration: 1.4 }, 80.5)
+          .to(stage3d, { autoAlpha: 0, duration: 1.4 }, 80.7)
 
-          // Act 6: Open keepsake box reveal + uniform glide & rotation into Slot #10
-          .to(box, { autoAlpha: 1, scale: 1, duration: 6, ease: SILK_EASE }, "box")
-          .to(slate, { autoAlpha: 0, duration: 6 }, "box")
+          // Act 6: Open keepsake box reveal + immediate continuous glide & upright rotation into Slot #10
+          .to(box, { autoAlpha: 1, scale: 1, duration: 4.5, ease: "power1.out" }, "box")
+          .to(slate, { autoAlpha: 0, duration: 4.5 }, "box")
           .to(roll, {
             // Slot #10 center (74.55%, 64.6%) vs rollAnchor center (50%, 56%), box ratio 1200/896
             xPercent: (24.55 / 7.4) * 100,
             yPercent: (8.6 / 25) * 100,
             rotation: 0,
             scale: 1,
-            duration: 10,
-            ease: SILK_EASE,
-          }, 86)
+            duration: 13,
+            ease: "power1.inOut",
+          }, 82.5)
           .to(slot, { autoAlpha: 0, duration: 3 }, 94)
           .set(hint, { autoAlpha: 0 }, 96)
           .to(order, { autoAlpha: 1, duration: 1.5 }, 96)
