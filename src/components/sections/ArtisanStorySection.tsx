@@ -1,181 +1,59 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { ARTISAN_STATS } from "@/data/trust-and-packaging";
+import { ArrowUpRight } from "lucide-react";
 import { assetUrl } from "@/lib/assets";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { AtreyapuramSeal } from "@/components/brand/RekuyaIdentity";
 
 export function ArtisanStorySection() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const parallaxImg = sectionRef.current?.querySelector<HTMLElement>(
-          "[data-story-parallax-img]"
-        );
-        if (parallaxImg) {
-          gsap.fromTo(
-            parallaxImg,
-            { yPercent: -8, scale: 1.16 },
-            {
-              yPercent: 8,
-              scale: 1.16,
-              ease: "none",
-              scrollTrigger: {
-                trigger: "[data-story-frame]",
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-                refreshPriority: 30,
-              },
-            }
-          );
-        }
-
-        const counterNodes = gsap.utils.toArray<HTMLElement>(
-          "[data-stat-counter]",
-          sectionRef.current
-        );
-
-        counterNodes.forEach((node) => {
-          const targetAttr = node.dataset.target;
-          const suffix = node.dataset.suffix ?? "";
-          if (!targetAttr) return; // "0%" stays strictly static!
-          const targetVal = Number(targetAttr);
-          if (!Number.isFinite(targetVal)) return;
-
-          const proxy = { val: 0 };
-          gsap.to(proxy, {
-            val: targetVal,
-            duration: 1.4,
-            ease: "power2.out",
-            snap: { val: 1 },
-            scrollTrigger: {
-              trigger: node,
-              start: "top 86%",
-              once: true,
-              refreshPriority: 30,
-            },
-            onUpdate: () => {
-              node.textContent = `${Math.round(proxy.val)}${suffix}`;
-            },
-          });
-        });
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(photoRef.current, { yPercent: -4, scale: 1.12 }, {
+        yPercent: 4,
+        scale: 1.12,
+        ease: "none",
+        scrollTrigger: { trigger: frameRef.current, start: "top bottom", end: "bottom top", scrub: true },
       });
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set("[data-story-parallax-img]", { yPercent: 0, scale: 1 });
-      });
-
-      return () => mm.revert();
-    },
-    { scope: sectionRef }
-  );
+    });
+    return () => media.revert();
+  }, { scope: frameRef });
 
   return (
-    <section
-      ref={sectionRef}
-      id="artisan-story"
-      className="rekuya-grain-light scroll-mt-20 bg-[#FAF6EE] py-12 sm:py-24"
-    >
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-12">
-          {/* Left Portrait Frame with GPU Parallax */}
-          <div className="lg:col-span-5">
-            <div className="relative">
-              <div
-                data-story-frame
-                className="relative aspect-[4/3] w-full overflow-hidden rounded-[4px] border border-[rgba(35,23,16,0.14)] bg-[#241912] sm:aspect-[3/4]"
-              >
-                <div
-                  data-story-parallax-img
-                  className="relative h-full w-full will-change-transform"
-                >
-                  <Image
-                    src={assetUrl("/images/craft-kunda-hands.png")}
-                    alt="Master woman artisan in Atreyapuram delicately peeling a translucent paper-thin Jaya rice reku sheet from a wood-heated earthen kunda"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-[rgba(35,23,16,0.12)] pt-3">
-                <div>
-                  <p className="font-mono-stamp text-[10px] tracking-[0.2em] text-[#8B1E24] uppercase">
-                    16.8358° N, 81.7878° E • KONASEEMA DELTA
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#6B584A]">
-                    Direct household partnership • Zero middlemen
-                  </p>
-                </div>
-                <AtreyapuramSeal tone="dark" className="h-14 w-14 shrink-0" />
-              </div>
-            </div>
-          </div>
-
-          {/* Right Editorial Narrative + Animated Counters */}
-          <div className="lg:col-span-7">
-            <p className="font-mono-stamp text-[10.5px] font-medium tracking-[0.2em] text-[#8B1E24] uppercase sm:text-[11px] sm:tracking-[0.22em]">
-              ATREYAPURAM &amp; RAJAHMUNDRY DIRECT
-            </p>
-            <h2 className="mt-2.5 font-serif-display text-[clamp(1.85rem,3.6vw,3.25rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[#231710] sm:mt-3">
-              Centuries of Patience in Every Fold.
-            </h2>
-            <p className="mt-3.5 text-sm leading-[1.65] text-[#6B584A] sm:mt-5 sm:text-base sm:leading-[1.7]">
-              Before dawn across the Godavari delta, women artisans stoke gentle
-              wood fires beneath inverted clay{" "}
-              <em className="font-serif-display text-base text-[#231710] italic sm:text-lg">
-                kundas
-              </em>
-              , sweeping soaked{" "}
-              <strong className="font-semibold text-[#231710]">
-                MTU-3626 Jaya rice
-              </strong>{" "}
-              in a single five-second stroke. Brushed warm with pure cow ghee
-              and organic bellam, batches leave Atreyapuram within 24 hours.
-            </p>
-
-            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[rgba(35,23,16,0.12)] pt-6 sm:mt-10 sm:gap-6 sm:pt-8">
-              {ARTISAN_STATS.map((stat) => (
-                <div
-                  key={stat.id}
-                  className="rounded-[4px] border border-[rgba(35,23,16,0.12)] bg-[#F3EBDC] p-3.5 sm:p-5"
-                >
-                  <div className="grid font-serif-display text-[clamp(2.1rem,3.2vw,2.85rem)] font-semibold leading-none tracking-[-0.02em] text-[#231710] tabular-nums">
-                    {/* Invisible width-reserving shadow ensures zero jitter during counter tween */}
-                    <span
-                      aria-hidden="true"
-                      className="invisible col-start-1 row-start-1"
-                    >
-                      {stat.displayFinal}
-                    </span>
-                    <span
-                      data-stat-counter={stat.numericTarget !== null ? "true" : undefined}
-                      data-target={stat.numericTarget ?? undefined}
-                      data-suffix={stat.suffix}
-                      className="col-start-1 row-start-1"
-                    >
-                      {stat.displayFinal}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm font-semibold text-[#231710]">
-                    {stat.label}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6B584A]">
-                    {stat.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+    <section id="artisan-story" className="scroll-mt-20 border-y border-[#231710]/14 bg-[#FAF6EE] px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
+      <div className="mx-auto grid max-w-7xl gap-7 lg:grid-cols-[0.85fr_1fr] lg:items-center lg:gap-24">
+        <div>
+          <p className="mb-3 text-xs font-bold tracking-[0.17em] text-[#8B1E24] uppercase">The Rekuya story</p>
+          <h2 className="font-serif-display text-[clamp(2.8rem,5.25vw,5.5rem)] font-medium leading-[0.9] tracking-[-0.04em]">
+            From the kitchens<br className="hidden sm:block" /> of the Godavari.
+          </h2>
+          <p className="mt-4 max-w-[45ch] leading-relaxed text-[#6B584A]">
+            In Atreyapuram, a cloth, a clay pot and a practiced hand turn rice batter into sheets thin enough to see through.
+            The flavor comes from what’s folded inside.
+          </p>
+          <p className="mt-3 max-w-[45ch] leading-relaxed text-[#6B584A]">
+            Rekuya is a home-grown business in the making. We’re starting with conversations with pootharekulu makers around
+            Atreyapuram and Rajahmundry, with the goal of bringing their craft to more tables.
+          </p>
+          <a href="#craft-sequence" className="mt-4 inline-flex min-h-11 items-center gap-1.5 border-b border-current text-sm font-bold text-[#123E43] hover:text-[#8B1E24]">
+            See how a reku is lifted <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
         </div>
+        <figure ref={frameRef} className="relative aspect-[4/3] overflow-hidden border border-[#231710]/20 bg-[#392721] lg:aspect-[5/4]">
+          <div ref={photoRef} className="relative h-full w-full">
+            <Image
+              src={assetUrl("/images/landing/sheet-peel.webp")}
+              alt="Hands peeling a translucent rice sheet from a warm earthen kunda"
+              fill
+              sizes="(max-width: 1023px) 94vw, 48vw"
+              className="object-cover object-[center_58%]"
+            />
+          </div>
+        </figure>
       </div>
     </section>
   );

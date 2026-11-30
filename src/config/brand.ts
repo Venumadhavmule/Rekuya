@@ -1,3 +1,5 @@
+const whatsappDigits = process.env.NEXT_PUBLIC_REKUYA_WHATSAPP?.replace(/[\s()+-]/g, "");
+
 export const BRAND_CONFIG = {
   name: "REKUYA",
   subtitle: "House of Atreyapuram",
@@ -5,12 +7,7 @@ export const BRAND_CONFIG = {
   originCoordinates: "16.8358° N, 81.7878° E",
   originLabel: "ATREYAPURAM • GI TAGGED",
   dispatchOrigin: "Atreyapuram & Rajahmundry, Konaseema, Andhra Pradesh",
-  whatsappDigits: "919848000000",
-  whatsappDisplay: "+91 98480 00000",
-  supportEmail: "hello@rekuya.in",
-  instagramHandle: "@rekuya.atreyapuram",
-  upiIdPreview: "rekuya.atreyapuram@upi",
-  fssaiNotice: "Pre-Dispatch Verification Pending",
+  whatsappDigits: whatsappDigits && /^[1-9]\d{7,14}$/.test(whatsappDigits) ? whatsappDigits : undefined,
   freeShippingThresholdInr: 799,
   flatShippingInr: 69,
   box20DiscountRate: 0.1,

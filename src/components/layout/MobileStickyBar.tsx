@@ -89,14 +89,14 @@ export function MobileStickyBar() {
       ref={barRef}
       data-mobile-sticky-bar
       aria-hidden={!shouldShow}
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-[rgba(200,146,46,0.34)] bg-[#18120E]/96 px-4 py-3 text-[#FAF6EE] backdrop-blur-md transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-[#FFF3DD]/20 bg-[#123E43] px-5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-[#FFF3DD] transition-transform duration-300 motion-reduce:transition-none md:hidden ${
         shouldShow ? "translate-y-0" : "pointer-events-none translate-y-full"
       }`}
     >
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-mono-stamp text-[10px] tracking-[0.18em] text-[#E3B65B] uppercase">
-            {totalBoxesCount > 0 ? "YOUR SWEET BOX" : "ATREYAPURAM DIRECT"}
+            {totalBoxesCount > 0 ? "YOUR BOX" : "POOTHAREKULU"}
           </p>
           <p className="tabular-nums text-sm font-semibold text-[#FAF6EE]">
             {totalBoxesCount > 0
@@ -110,7 +110,7 @@ export function MobileStickyBar() {
             type="button"
             tabIndex={shouldShow ? 0 : -1}
             onClick={openCart}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-[4px] bg-[#C8922E] px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#18120E]"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 bg-[#EFC77C] px-4 text-xs font-bold text-[#29110E]"
           >
             <ShoppingBag className="h-3.5 w-3.5 stroke-[1.5]" />
             <span>View Box ({totalBoxesCount})</span>
@@ -120,7 +120,7 @@ export function MobileStickyBar() {
             type="button"
             tabIndex={shouldShow ? 0 : -1}
             onClick={jumpToFlavors}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-[#C8922E] px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#18120E]"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 bg-[#EFC77C] px-4 text-xs font-bold text-[#29110E]"
           >
             <span>Shop Flavors</span>
             <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.5]" />

@@ -58,21 +58,21 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     question: "How long do Pootharekulu stay crisp, and how should I store them?",
     tag: "STORAGE & SHELF LIFE",
     answer:
-      "All 11 dry varieties stay crisp for 20–25 days in an airtight tin at cool room temperature (Kova / Khoya: 7–10 days Express Air only). Never refrigerate—fridge humidity softens thin rice sheets.",
+      "Follow the storage instructions on your box. Keep the dry varieties sealed to protect the delicate sheets from moisture. Kova contains milk solids and has separate storage guidance.",
   },
   {
     id: "breakage",
     question: "Will the delicate rice sheets break or crumble during courier delivery?",
-    tag: "ZERO-CRUMBLE GUARANTEE",
+    tag: "PACKAGING",
     answer:
-      "No. Individual butter-paper collars, precision 10-slot cavities, and rigid outer armor stop collisions. Share a 24-hour unboxing photo on WhatsApp if damaged for a free replacement.",
+      "Each roll has its own space in the tray, with individual wrapping and a rigid box to help protect the folds in transit.",
   },
   {
     id: "ghee-purity",
-    question: "Do you use 100% pure cow ghee or any vanaspati / palm oil?",
+    question: "What goes into Pootharekulu?",
     tag: "INGREDIENT PURITY",
     answer:
-      "100% pure clarified desi cow ghee only—zero vanaspati, dalda, or palm oil. Handfolded from soaked Konaseema Jaya rice (MTU-3626) over wood-heated earthen kundas in Atreyapuram.",
+      "The traditional sweet starts with thin rice sheets, ghee and a filling such as bellam jaggery or sugar. Many varieties contain nuts, and Kova contains milk solids. Check the ingredients for your chosen flavors before ordering.",
   },
   {
     id: "bulk-export",
@@ -80,13 +80,13 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
       "Do you handle bulk wedding return gifts, corporate hampers, and international exports?",
     tag: "BULK & WORLDWIDE EXPORT",
     answer:
-      "Yes—25+ box orders unlock wholesale pricing, custom wedding monogram or corporate foil sleeves, tasting samples, and GST invoices. International exports ship double moisture-sealed via 5–7 day DHL/FedEx (2kg+ recommended).",
+      "Use the bulk or export inquiry to share the destination, occasion, and number of boxes. You can ask about custom sleeves, samples and delivery options in the same inquiry.",
   },
   {
     id: "mix-flavors",
     question: "Can I mix Heritage Classics and Modern Fusion flavors in one gift box?",
     tag: "CUSTOM ROYAL BOX",
     answer:
-      "Yes—The Royal Assorted Gift Box (20 Pcs — ₹899) lets you pick any 4 flavors across 5-piece chambers before adding to your cart.",
+      "Yes. The 20-piece Royal Assorted Gift Box has four chambers. Choose a flavor for each chamber to make your own assortment.",
   },
 ] as const;

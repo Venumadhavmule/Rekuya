@@ -83,6 +83,7 @@ function BulkConciergeForm({
   const hasKovaSelected = preferredFlavors.some((f) =>
     f.toLowerCase().includes("kova")
   );
+  const flavors = Array.from(new Set([...FLAVOR_CHOICES, ...(prefill?.preferredFlavors ?? [])]));
 
   const payload: BulkQuotePayload = useMemo(
     () => ({
@@ -166,11 +167,10 @@ function BulkConciergeForm({
             aria-hidden="true"
           />
           <div>
-            <strong className="font-semibold text-[#0F4C5C]">
-              International Export Desk (2kg+ Air Dispatch):
-            </strong>{" "}
-            Export orders ship via DHL/FedEx air (5–7 days) using double
-            moisture-sealed liners with 20–25 days ambient shelf life.
+            <strong className="block font-semibold text-[#0F4C5C]">
+              International orders
+            </strong>
+            Include the destination and preferred flavors so delivery options can be confirmed.
           </div>
         </div>
       ) : null}
@@ -212,7 +212,7 @@ function BulkConciergeForm({
           3. Preferred Flavors ({preferredFlavors.length} selected)
         </span>
         <div className="flex flex-wrap gap-1.5">
-          {FLAVOR_CHOICES.map((flavor) => {
+          {flavors.map((flavor) => {
             const selected = preferredFlavors.includes(flavor);
             return (
               <button
@@ -239,8 +239,7 @@ function BulkConciergeForm({
           <p className="mt-2 flex items-start gap-1.5 text-[11px] font-medium text-[#8B1E24]">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
             <span>
-              Kova / Khoya requires Express Air delivery (7–10 day freshness;
-              dry varieties recommended for long international transit).
+              Kova contains milk solids. Confirm storage and dispatch with your inquiry.
             </span>
           </p>
         ) : null}
@@ -339,21 +338,25 @@ function BulkConciergeForm({
         <p className="mb-1.5 font-mono-stamp text-[9.5px] uppercase tracking-[0.2em] text-[#E3B65B]">
           STRUCTURED WHATSAPP INQUIRY PREVIEW
         </p>
-        <pre className="whitespace-pre-wrap font-mono-stamp text-[11px] text-[#FAF6EE]/90">
+        <pre className="whitespace-pre-wrap font-mono-stamp text-[11px] break-words text-[#FAF6EE]/90">
           {previewMessage}
         </pre>
       </div>
 
       {/* Primary WhatsApp Deep-Link CTA */}
-      <a
-        href={whatsAppHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#C8922E] px-5 py-3.5 text-sm font-semibold text-[#18120E] transition-colors hover:bg-[#A8761F]"
-      >
-        <MessageCircle className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-        <span>Chat &amp; Request Quote on WhatsApp</span>
-      </a>
+      {whatsAppHref ? (
+        <a
+          href={whatsAppHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#C8922E] px-5 py-3.5 text-sm font-semibold text-[#18120E] transition-colors hover:bg-[#A8761F]"
+        >
+          <MessageCircle className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          <span>Request Quote on WhatsApp</span>
+        </a>
+      ) : (
+        <p className="text-xs text-[#6B584A]">Inquiry preview. WhatsApp ordering opens when the business number is added.</p>
+      )}
     </div>
   );
 }

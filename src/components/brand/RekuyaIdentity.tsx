@@ -41,10 +41,10 @@ export function RekuyaWordmark({
             REKUYA
           </span>
           <span
-            className="mt-0.5 font-mono-stamp text-[9px] font-medium tracking-[0.22em] uppercase"
+            className="mt-0.5 text-[9px] font-medium tracking-[0.14em] uppercase"
             style={{ color: subColor }}
           >
-            ATREYAPURAM • GI TAGGED
+            House of Atreyapuram
           </span>
         </span>
       </span>
@@ -120,8 +120,8 @@ export function RekuyaWordmark({
 export function AtreyapuramSeal({
   className = "h-20 w-20",
   tone = "gold",
-  topText = "ATREYAPURAM • GI-TAGGED CRAFT",
-  bottomText = "16.8358° N • 81.7878° E",
+  topText = "HOUSE OF ATREYAPURAM",
+  bottomText = "ANDHRA PRADESH, INDIA",
 }: {
   className?: string;
   tone?: BrandTone;

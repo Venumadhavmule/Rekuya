@@ -52,7 +52,6 @@ export function CartDrawer() {
     amountToFreeShipping,
     freeShippingProgressPct,
     totalWeightGrams,
-    exportReady,
     hasKovaInCart,
     updateItemQuantity,
     removeItem,
@@ -190,9 +189,9 @@ export function CartDrawer() {
               />
               {subtotal === 0 ? (
                 <span>
-                  Free Pan-India Shipping above{" "}
-                  {formatInr(BRAND_CONFIG.freeShippingThresholdInr)} (Flat{" "}
-                  {formatInr(BRAND_CONFIG.flatShippingInr)} below)
+                  Estimated shipping in India is ₹0 from{" "}
+                  {formatInr(BRAND_CONFIG.freeShippingThresholdInr)} and{" "}
+                  {formatInr(BRAND_CONFIG.flatShippingInr)} below.
                 </span>
               ) : amountToFreeShipping > 0 ? (
                 <span>
@@ -200,11 +199,11 @@ export function CartDrawer() {
                   <strong className="font-semibold text-[#8B1E24] tabular-nums">
                     {formatInr(amountToFreeShipping)}
                   </strong>{" "}
-                  for Free Pan-India Shipping
+                  to reach the preview’s free shipping threshold
                 </span>
               ) : (
                 <strong className="font-semibold text-[#0F4C5C]">
-                  Free Pan-India Shipping Unlocked!
+                  ₹0 estimated shipping in India
                 </strong>
               )}
             </span>
@@ -240,11 +239,10 @@ export function CartDrawer() {
                 aria-hidden="true"
               />
               <div>
-                <strong className="font-semibold text-[#8B1E24]">
-                  Kova / Khoya Freshness Notice (7–10 Days):
-                </strong>{" "}
-                Your box includes fresh milk solids. Dispatched via Express Air
-                only—enjoy within 7–10 days of delivery.
+                <strong className="block font-semibold text-[#8B1E24]">
+                  Kova / Khoya
+                </strong>
+                Your box contains milk solids. Confirm storage and dispatch when ordering.
               </div>
             </div>
           ) : null}
@@ -326,7 +324,7 @@ export function CartDrawer() {
 
                         {item.containsKova ? (
                           <span className="mt-1.5 inline-block rounded-[2px] border border-[#8B1E24]/40 bg-[#FBF4DC] px-1.5 py-0.5 font-mono-stamp text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#8B1E24]">
-                            7–10 Day Express Air
+                            Contains milk solids
                           </span>
                         ) : null}
 
@@ -394,7 +392,7 @@ export function CartDrawer() {
                 ))}
               </ul>
 
-              {/* 2kg+ International Export Guidance Notice */}
+              {/* International shipping inquiry */}
               <div className="rounded-[4px] border border-[#0F4C5C]/25 bg-[#0F4C5C]/[0.06] p-3.5 text-xs">
                 <div className="flex items-start gap-2.5">
                   <Globe
@@ -405,18 +403,14 @@ export function CartDrawer() {
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <strong className="font-semibold text-[#231710]">
-                        {exportReady
-                          ? "2kg+ International Export Weight Met"
-                          : "Shipping Outside India? (2kg+ Export Rule)"}
+                        Shipping outside India?
                       </strong>
                       <span className="rounded-[2px] bg-[#FAF6EE] px-1.5 py-0.5 font-mono-stamp text-[10px] font-medium text-[#0F4C5C] tabular-nums">
                         Box Weight: {formatWeightKg(totalWeightGrams)}
                       </span>
                     </div>
                     <p className="leading-relaxed text-[#6B584A]">
-                      {exportReady
-                        ? "Your box qualifies for economical DHL/FedEx air export (5–7 days) with export-grade moisture liners."
-                        : "Economical international DHL/FedEx air dispatch starts at 2.00 kg+ (~4 × 20-Pc boxes or 8 × 10-Pc packs)."}
+                      Include your destination so shipping availability and rates can be confirmed.
                     </p>
                     <button
                       type="button"
@@ -431,7 +425,7 @@ export function CartDrawer() {
                       }
                       className="inline-flex items-center gap-1 font-semibold text-[#0F4C5C] underline underline-offset-4 hover:text-[#231710]"
                     >
-                      <span>Route to Export WhatsApp Desk</span>
+                      <span>Prepare an export inquiry</span>
                       <ArrowRight className="h-3 w-3" strokeWidth={1.7} aria-hidden="true" />
                     </button>
                   </div>
@@ -472,8 +466,7 @@ export function CartDrawer() {
                 <strong className="font-semibold text-[#231710]">
                   Care &amp; Crispness Guide:
                 </strong>{" "}
-                Store airtight at room temperature (20–25 days for dry
-                varieties; 7–10 days for Kova). Never refrigerate.
+                Follow the storage guidance for the varieties in your box.
               </p>
             </>
           )}
@@ -490,7 +483,7 @@ export function CartDrawer() {
                 </span>
               </div>
               <div className="flex justify-between text-[#6B584A]">
-                <span>Pan-India Break-Proof Shipping</span>
+                <span>Estimated shipping in India</span>
                 <span className="font-medium text-[#0F4C5C] tabular-nums">
                   {shippingFee === 0 ? "FREE" : formatInr(shippingFee)}
                 </span>
@@ -507,23 +500,21 @@ export function CartDrawer() {
                 onClick={openOrderPreview}
                 className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#C8922E] px-4 py-3 text-sm font-semibold text-[#18120E] transition-colors hover:bg-[#A8761F]"
               >
-                <span>Proceed to Checkout</span>
+                <span>Review Order</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
               </button>
 
-              <a
-                href={whatsAppHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#231710] bg-[#FAF6EE] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#231710] transition-colors hover:bg-[#231710] hover:text-[#FAF6EE]"
-              >
-                <MessageCircle
-                  className="h-4 w-4 text-[#0F4C5C]"
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-                <span>Order Instantly via WhatsApp</span>
-              </a>
+              {whatsAppHref && (
+                <a
+                  href={whatsAppHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#231710] bg-[#FAF6EE] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#231710] transition-colors hover:bg-[#231710] hover:text-[#FAF6EE]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#0F4C5C]" strokeWidth={1.7} aria-hidden="true" />
+                  <span>Ask About Your Box on WhatsApp</span>
+                </a>
+              )}
             </div>
           </div>
         ) : null}

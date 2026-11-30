@@ -12,7 +12,7 @@ export const COLLECTION_TABS: readonly {
   shortLabel: string;
   count: number;
 }[] = [
-  { id: "all", label: "All 12 Varieties", shortLabel: "All 12", count: 12 },
+  { id: "all", label: "All flavors", shortLabel: "All", count: 12 },
   {
     id: "heritage",
     label: "Heritage Classics",
@@ -43,7 +43,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "heritage",
     tierLabel: "Heritage Classics",
     ingredientsHook:
-      "Paper-thin Konaseema Jaya rice sheets dusted with fine cane sugar crystals and pure cow ghee.",
+      "Fine sugar and warm ghee in crisp, paper-thin folds.",
     price10: 329,
     price20: calcBox20Price(329),
     badge: "Heritage Original",
@@ -56,7 +56,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#FAF5EC",
     tintHex: "#FAF5EC",
     glowRgba: "rgba(212, 155, 56, 0.14)",
-    image: "/images/flavors/01-sugar.png",
+    image: "/images/landing/flavors/01-sugar.webp",
     alt: "Whole and broken Classic Sugar Pootharekulu rolls showing crystalline cane sugar between translucent ivory Jaya rice sheets on warm travertine stone.",
   },
   {
@@ -68,7 +68,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "heritage",
     tierLabel: "Heritage Classics",
     ingredientsHook:
-      "Unrefined organic Konaseema palm & cane jaggery paired with slow-clarified desi cow ghee.",
+      "Deep, caramel-like bellam jaggery layered with ghee.",
     price10: 349,
     price20: calcBox20Price(349),
     badge: "Most Authentic",
@@ -81,7 +81,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#D97706",
     tintHex: "#F5E6D3",
     glowRgba: "rgba(140, 74, 28, 0.14)",
-    image: "/images/flavors/02-bellam.png",
+    image: "/images/landing/flavors/02-bellam.webp",
     alt: "Bellam Pootharekulu whole roll and stacked cross-section revealing rich burnt-amber jaggery between wafer-thin rice sheets.",
   },
   {
@@ -93,7 +93,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "royal",
     tierLabel: "Royal Dry Fruit & Spice",
     ingredientsHook:
-      "Signature bestseller. Generous roasted cashews, almonds, green pistachios, cardamom & cow ghee.",
+      "Roasted cashews, almonds and pistachios with ghee and cardamom.",
     price10: 499,
     price20: calcBox20Price(499),
     badge: "#1 Bestseller",
@@ -106,7 +106,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#C9973E",
     tintHex: "#F7E5E6",
     glowRgba: "rgba(139, 30, 36, 0.14)",
-    image: "/images/flavors/03-dry-fruit.png",
+    image: "/images/landing/flavors/03-dry-fruit.webp",
     alt: "Royal Dry Fruit Pootharekulu packed with roasted cashews, almonds, and emerald pistachios on travertine stone beside crimson silk.",
   },
   {
@@ -118,7 +118,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "royal",
     tierLabel: "Royal Dry Fruit & Spice",
     ingredientsHook:
-      "Abundant roasted Palasa cashew crumble sealed warm in golden ghee and delicate rice parchment.",
+      "Roasted cashew crumble tucked into delicate rice-paper folds.",
     price10: 449,
     price20: calcBox20Price(449),
     badge: "Roasted Cashew",
@@ -131,7 +131,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#EADBC8",
     tintHex: "#F6ECDF",
     glowRgba: "rgba(184, 125, 59, 0.14)",
-    image: "/images/flavors/04-kaju.png",
+    image: "/images/landing/flavors/04-kaju.webp",
     alt: "Kaju Pootharekulu halved to display whole and crushed roasted Palasa cashews inside flaky ivory rice-paper layers.",
   },
   {
@@ -143,7 +143,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "royal",
     tierLabel: "Royal Dry Fruit & Spice",
     ingredientsHook:
-      "Toasted shaved almonds, warm clarified cow ghee, and a whisper of hand-pounded green cardamom.",
+      "Shaved almonds with warm ghee and a hint of cardamom.",
     price10: 469,
     price20: calcBox20Price(469),
     badge: "Toasted Almond",
@@ -156,7 +156,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#4A2C1D",
     tintHex: "#F4E7DC",
     glowRgba: "rgba(168, 106, 61, 0.14)",
-    image: "/images/flavors/05-badam.png",
+    image: "/images/landing/flavors/05-badam.webp",
     alt: "Badam Pootharekulu broken open on sunlit sandstone revealing crisp golden-roasted nut layers and warm cow ghee.",
   },
   {
@@ -168,7 +168,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "royal",
     tierLabel: "Royal Dry Fruit & Spice",
     ingredientsHook:
-      "Coarsely crushed Iranian green pistachios layered with pure desi ghee inside paper-thin sheets.",
+      "Crushed green pistachios for a nutty crunch in each fold.",
     price10: 529,
     price20: calcBox20Price(529),
     badge: "Royal Pick",
@@ -181,7 +181,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#D9E4D1",
     tintHex: "#E8F0E4",
     glowRgba: "rgba(78, 110, 64, 0.14)",
-    image: "/images/flavors/06-pista.png",
+    image: "/images/landing/flavors/06-pista.webp",
     alt: "Pista Pootharekulu roll and open cross-section bursting with emerald green pistachios beside a ceramic pistachio bowl.",
   },
   {
@@ -193,7 +193,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "royal",
     tierLabel: "Royal Dry Fruit & Spice",
     ingredientsHook:
-      "Hand-pounded green cardamom pods and Kashmiri kesar threads steeped warm in pure cow ghee.",
+      "Green cardamom and saffron layered into a fragrant fold.",
     price10: 549,
     price20: calcBox20Price(549),
     badge: "Festive Royal",
@@ -206,7 +206,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#F2B705",
     tintHex: "#FDF0E2",
     glowRgba: "rgba(217, 107, 39, 0.14)",
-    image: "/images/flavors/07-elachi-saffron.png",
+    image: "/images/landing/flavors/07-elachi-saffron.webp",
     alt: "Elachi and Saffron Pootharekulu showing golden kesar-steeped layers, crushed cardamom seeds, and crimson saffron threads.",
   },
   {
@@ -218,7 +218,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "fusion",
     tierLabel: "Modern Artisan Fusion",
     ingredientsHook:
-      "Velvety Belgian-style dark cocoa dust and roasted hazelnut shavings tucked in flaky ghee parchment.",
+      "Dark cocoa and roasted hazelnut tucked into flaky rice sheets.",
     price10: 449,
     price20: calcBox20Price(449),
     badge: "Kids & Gen-Z Favorite",
@@ -231,7 +231,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#B66E41",
     tintHex: "#ECE3DE",
     glowRgba: "rgba(61, 34, 24, 0.14)",
-    image: "/images/flavors/08-chocolate.png",
+    image: "/images/landing/flavors/08-chocolate.webp",
     alt: "Dark Chocolate Pootharekulu with velvety Belgian cocoa dust and hazelnut crunch nestled inside flaky rice parchment.",
   },
   {
@@ -243,7 +243,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "fusion",
     tierLabel: "Modern Artisan Fusion",
     ingredientsHook:
-      "Crushed dark cacao sandwich cookie crumble with sweet vanilla crème notes inside warm ghee folds.",
+      "Dark cookie crumble with a sweet vanilla cream note.",
     price10: 449,
     price20: calcBox20Price(449),
     badge: "Viral Crunch",
@@ -256,7 +256,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#F4EFE6",
     tintHex: "#EAE8EC",
     glowRgba: "rgba(31, 29, 32, 0.12)",
-    image: "/images/flavors/09-oreo.png",
+    image: "/images/landing/flavors/09-oreo.webp",
     alt: "Oreo Crunch Pootharekulu broken cleanly to reveal dark chocolate cookie crumbs and vanilla cream flecks inside crisp ivory layers.",
   },
   {
@@ -268,7 +268,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "fusion",
     tierLabel: "Modern Artisan Fusion",
     ingredientsHook:
-      "Beloved roasted chocolate-barley malt nostalgia folded warm into feather-light rice sheets.",
+      "A toasted malt filling in feather-light rice sheets.",
     price10: 429,
     price20: calcBox20Price(429),
     badge: "90s Nostalgia",
@@ -281,7 +281,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#E09F3E",
     tintHex: "#F8E6E0",
     glowRgba: "rgba(166, 58, 36, 0.14)",
-    image: "/images/flavors/10-boost-horlicks.png",
+    image: "/images/landing/flavors/10-boost-horlicks.webp",
     alt: "Boost and Horlicks Malt Pootharekulu revealing toasted chocolate-barley malt granules inside thin crispy rice parchment.",
   },
   {
@@ -293,7 +293,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "fusion",
     tierLabel: "Modern Artisan Fusion",
     ingredientsHook:
-      "Sun-cooked Damask rose petal preserve with aromatic fennel hints folded gently in pure ghee.",
+      "Rose-petal preserve with a floral finish and a hint of fennel.",
     price10: 479,
     price20: calcBox20Price(479),
     badge: "Floral Cooling",
@@ -306,7 +306,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#F3D5DB",
     tintHex: "#F8E7EB",
     glowRgba: "rgba(158, 59, 77, 0.14)",
-    image: "/images/flavors/11-gulkand.png",
+    image: "/images/landing/flavors/11-gulkand.webp",
     alt: "Gulkand Pootharekulu showing ruby Damask rose preserve layered cleanly inside crisp golden-ivory rice sheets.",
   },
   {
@@ -318,7 +318,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     tier: "fusion",
     tierLabel: "Modern Artisan Fusion",
     ingredientsHook:
-      "Slow-reduced Godavari milk khoya solids, fragrant cardamom & cow ghee. Made fresh for air dispatch.",
+      "Creamy reduced-milk khoya with fragrant cardamom.",
     price10: 499,
     price20: calcBox20Price(499),
     badge: "Rich Milk Solids",
@@ -334,7 +334,7 @@ export const VARIANTS: readonly ProductVariant[] = [
     secondaryHex: "#F3E5AB",
     tintHex: "#FBF4DC",
     glowRgba: "rgba(176, 130, 46, 0.14)",
-    image: "/images/flavors/12-kova.png",
+    image: "/images/landing/flavors/12-kova.webp",
     alt: "Kova Khoya Pootharekulu displaying dense creamy caramelized milk-solid layers beside an antique brass tasting spoon.",
   },
 ] as const;
@@ -407,8 +407,8 @@ export const ROYAL_CHAMBER_OPTIONS: readonly {
   },
   {
     value: "kova",
-    label: "Kova / Khoya (7–10 Day Fresh)",
-    subLabel: "Express Air Only • 5 Pcs",
+    label: "Kova / Khoya",
+    subLabel: "Milk solids • 5 Pcs",
     isKova: true,
   },
 ] as const;

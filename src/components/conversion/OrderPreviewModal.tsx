@@ -4,15 +4,10 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  Check,
   CheckCircle2,
-  Copy,
-  Globe,
   MessageCircle,
-  ShieldCheck,
   X,
 } from "lucide-react";
-import { BRAND_CONFIG } from "@/config/brand";
 import { useStore } from "@/context/StoreContext";
 import { getChamberLabel } from "@/data/variants";
 import {
@@ -43,7 +38,6 @@ export function OrderPreviewModal() {
     shippingFee,
     totalAmount,
     totalWeightGrams,
-    exportReady,
     hasKovaInCart,
     clearCart,
   } = useStore();
@@ -53,14 +47,11 @@ export function OrderPreviewModal() {
   const [cityOrPin, setCityOrPin] = useState<string>("");
   const [internationalIntent, setInternationalIntent] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string>("");
-  const [copiedUpi, setCopiedUpi] = useState<boolean>(false);
   const [isConfirmed, setIsConfirmed] = useState<boolean>(false);
-  const [receiptRef, setReceiptRef] = useState<string>("");
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const copyTimerRef = useRef<number | null>(null);
 
   useDialogMotion({
     isOpen: isOrderPreviewOpen,
@@ -69,14 +60,6 @@ export function OrderPreviewModal() {
     surfaceRef: dialogRef,
     initialFocusRef: closeBtnRef,
   });
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
 
   const handleClose = () => {
     setValidationError("");
@@ -127,25 +110,10 @@ export function OrderPreviewModal() {
     };
   }, [isOrderPreviewOpen, closeOrderPreview]);
 
-  const handleCopyUpi = async () => {
-    try {
-      await navigator.clipboard.writeText(BRAND_CONFIG.upiIdPreview);
-      setCopiedUpi(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedUpi(false);
-      }, 1800);
-    } catch {
-      // Clipboard API unavailable in restricted contexts
-    }
-  };
-
   const handleConfirmPreview = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim()) {
-      setValidationError("Please enter your full name for batch dispatch.");
+      setValidationError("Please enter your name for the order draft.");
       return;
     }
     if (!cityOrPin.trim()) {
@@ -155,24 +123,21 @@ export function OrderPreviewModal() {
       return;
     }
     setValidationError("");
-    const suffix = String(Date.now()).slice(-4);
-    setReceiptRef(`RKY-${suffix}`);
     setIsConfirmed(true);
   };
 
-  const whatsAppHref = buildWhatsAppUrl(
-    buildCartWhatsAppMessage({
-      items,
-      subtotal,
-      shippingFee,
-      total: totalAmount,
-      giftNote,
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      cityOrPin: cityOrPin.trim(),
-      internationalIntent,
-    })
-  );
+  const orderMessage = buildCartWhatsAppMessage({
+    items,
+    subtotal,
+    shippingFee,
+    total: totalAmount,
+    giftNote,
+    customerName: customerName.trim(),
+    customerPhone: customerPhone.trim(),
+    cityOrPin: cityOrPin.trim(),
+    internationalIntent,
+  });
+  const whatsAppHref = buildWhatsAppUrl(orderMessage);
 
   return (
     <div
@@ -213,15 +178,15 @@ export function OrderPreviewModal() {
             ) : null}
             <div>
               <p className="font-mono-stamp text-[10px] uppercase tracking-[0.2em] text-[#6B584A]">
-                DAY-1 ARTISANAL DISPATCH PREVIEW
+                Rekuya order preview
               </p>
               <h2
                 id="order-preview-title"
                 className="font-serif-display text-xl font-semibold text-[#231710] sm:text-2xl"
               >
                 {isConfirmed
-                  ? "Order Receipt Preview Ready"
-                  : "Order Summary & UPI Confirmation"}
+                  ? "Your Order Draft"
+                  : "Review Your Order"}
               </h2>
             </div>
           </div>
@@ -249,16 +214,11 @@ export function OrderPreviewModal() {
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-mono-stamp text-[10.5px] uppercase tracking-[0.18em] text-[#0F4C5C]">
-                      REF: {receiptRef} • ATREYAPURAM BATCH LOCK READY
-                    </p>
                     <h3 className="mt-1 font-serif-display text-xl font-semibold text-[#231710]">
                       Thank you, {customerName}
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-[#6B584A]">
-                      Send your pre-filled receipt on WhatsApp to confirm your
-                      24-hour dispatch slot in Atreyapuram and complete UPI
-                      payment.
+                      Your selections and delivery details are ready to review. Delivery and payment are arranged with Rekuya after an inquiry.
                     </p>
                   </div>
                 </div>
@@ -277,12 +237,6 @@ export function OrderPreviewModal() {
                   </span>{" "}
                   ({formatWeightKg(totalWeightGrams)})
                 </p>
-                <p>
-                  <strong className="text-[#231710]">UPI ID:</strong>{" "}
-                  <code className="font-mono-stamp text-[#8B1E24]">
-                    {BRAND_CONFIG.upiIdPreview}
-                  </code>
-                </p>
                 {giftNote.trim() ? (
                   <p>
                     <strong className="text-[#231710]">Gift Note:</strong>{" "}
@@ -292,15 +246,22 @@ export function OrderPreviewModal() {
               </div>
 
               <div className="flex flex-col gap-2.5">
-                <a
-                  href={whatsAppHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#C8922E] px-5 py-3.5 text-sm font-semibold text-[#18120E] transition-colors hover:bg-[#A8761F]"
-                >
-                  <MessageCircle className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-                  <span>Send Confirmed Order on WhatsApp</span>
-                </a>
+                {whatsAppHref ? (
+                  <a
+                    href={whatsAppHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#C8922E] px-5 py-3.5 text-sm font-semibold text-[#18120E] transition-colors hover:bg-[#A8761F]"
+                  >
+                    <MessageCircle className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                    <span>Open Order Inquiry on WhatsApp</span>
+                  </a>
+                ) : (
+                  <label className="grid gap-1 text-sm font-semibold">
+                    Order inquiry text
+                    <textarea readOnly value={orderMessage} rows={5} className="w-full border border-[#231710]/20 bg-[#FFFBF4] p-2 text-xs font-normal" />
+                  </label>
+                )}
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <button
@@ -396,21 +357,9 @@ export function OrderPreviewModal() {
                     <strong className="font-semibold">
                       Delivering Outside India
                     </strong>{" "}
-                    — Request DHL/FedEx air export quote (5–7 days; 2kg+
-                    recommended; current box {formatWeightKg(totalWeightGrams)}).
+                    — Ask about delivery availability and rates for your destination.
                   </span>
                 </label>
-
-                {internationalIntent && !exportReady ? (
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-[#0F4C5C]">
-                    <Globe className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                    <span>
-                      Note: Economical international air shipping starts at
-                      2.00 kg+. Our desk will advise optimal box additions on
-                      WhatsApp.
-                    </span>
-                  </p>
-                ) : null}
               </div>
 
               {/* Kova Honesty Warning */}
@@ -423,10 +372,9 @@ export function OrderPreviewModal() {
                   />
                   <span>
                     <strong className="text-[#8B1E24]">
-                      7–10 Day Express Air Batch:
+                      Kova / Khoya:
                     </strong>{" "}
-                    Your order includes fresh Kova / Khoya. We dispatch via air
-                    express only.
+                    This box contains milk solids. Confirm storage and dispatch when ordering.
                   </span>
                 </div>
               ) : null}
@@ -434,7 +382,7 @@ export function OrderPreviewModal() {
               {/* Itemized Summary */}
               <div className="rounded-[4px] border border-[rgba(35,23,16,0.14)] bg-[#FFFFFF]/55 p-4">
                 <p className="font-mono-stamp text-[10px] uppercase tracking-[0.18em] text-[#6B584A]">
-                  ITEMIZED RECEIPT ({items.length}{" "}
+                  Order items ({items.length}{" "}
                   {items.length === 1 ? "ITEM" : "ITEMS"})
                 </p>
                 <ul className="mt-2.5 divide-y divide-[rgba(35,23,16,0.08)] text-xs">
@@ -485,56 +433,18 @@ export function OrderPreviewModal() {
                   <div className="flex justify-between text-[#6B584A]">
                     <span>
                       {internationalIntent
-                        ? "Pan-India Est. (Air Freight Quoted)"
-                        : "Pan-India Shipping"}
+                        ? "India shipping estimate, for reference"
+                        : "Estimated shipping in India"}
                     </span>
                     <span className="tabular-nums">
                       {shippingFee === 0 ? "FREE" : formatInr(shippingFee)}
                     </span>
                   </div>
                   <div className="flex justify-between pt-1 text-sm font-semibold text-[#231710]">
-                    <span>Order Total</span>
+                    <span>Estimated total</span>
                     <span className="tabular-nums">{formatInr(totalAmount)}</span>
                   </div>
                 </div>
-              </div>
-
-              {/* Day-1 UPI Payment Preview */}
-              <div className="rounded-[4px] border border-[rgba(200,146,46,0.45)] bg-[#F3EBDC]/80 p-3.5 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="font-mono-stamp text-[10px] uppercase tracking-[0.16em] text-[#8C4A1C]">
-                      DAY-1 UPI PAYMENT PREVIEW
-                    </p>
-                    <p className="mt-0.5 font-mono-stamp text-sm font-semibold text-[#231710]">
-                      {BRAND_CONFIG.upiIdPreview}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCopyUpi}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(35,23,16,0.2)] bg-[#FAF6EE] px-3 py-1.5 text-[11px] font-semibold text-[#231710] hover:bg-[#231710] hover:text-[#FAF6EE]"
-                  >
-                    {copiedUpi ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#0F4C5C]" strokeWidth={1.8} aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-                        <span>Copy UPI ID</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#6B584A]">
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0F4C5C]" strokeWidth={1.6} aria-hidden="true" />
-                  <span>
-                    Zero-Crumble Replacement Guarantee • Direct WhatsApp order
-                    lock before UPI transfer.
-                  </span>
-                </p>
               </div>
 
               {validationError ? (
@@ -550,7 +460,7 @@ export function OrderPreviewModal() {
                 type="submit"
                 className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#C8922E] px-5 py-3.5 text-sm font-semibold text-[#18120E] transition-colors hover:bg-[#A8761F]"
               >
-                <span>Generate Order Receipt &amp; Confirm</span>
+                <span>Prepare Order Draft</span>
               </button>
             </form>
           )}

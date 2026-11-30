@@ -253,7 +253,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 kind: "royal-box" as const,
                 variantId: "royal-assorted-20",
                 name: "The Royal Assorted Gift Box",
-                image: "/images/royal-20pc-gift-box.png",
+                image: "/images/landing/royal-assortment.webp",
                 packSize: 20 as const,
                 sweetener: "Signature" as const,
                 unitPrice: BRAND_CONFIG.royalBoxPriceInr,

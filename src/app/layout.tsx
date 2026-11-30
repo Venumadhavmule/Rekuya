@@ -30,12 +30,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "REKUYA — House of Atreyapuram | GI-Tagged Artisanal Pootharekulu",
+  title: "Rekuya | Atreyapuram Pootharekulu and Gift Boxes",
   description:
-    "Paper-thin Konaseema Jaya rice sheets folded by hand over heated earthen kundas with 100% pure cow ghee, organic bellam, and roasted dry fruits. Fresh pan-India & worldwide dispatch.",
+    "Discover Andhra's paper-thin Pootharekulu, follow the craft from clay kunda to gift box, and explore twelve flavors from classic bellam to modern fillings.",
   keywords: [
     "Atreyapuram Pootharekulu",
-    "GI Tagged Pootharekulu",
     "REKUYA",
     "Bellam Pootharekulu",
     "Dry Fruit Pootharekulu",
@@ -47,7 +46,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#18120E",
+  themeColor: "#391215",
 };
 
 export default function RootLayout({

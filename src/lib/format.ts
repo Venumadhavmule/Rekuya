@@ -24,8 +24,10 @@ export function formatWeightKg(grams: number): string {
   return `${(grams / 1000).toFixed(2)} kg`;
 }
 
-export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppUrl(message: string): string | undefined {
+  const digits = BRAND_CONFIG.whatsappDigits;
+  if (!digits) return undefined;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildCartWhatsAppMessage(params: {
@@ -78,7 +80,7 @@ export function buildCartWhatsAppMessage(params: {
   lines.push("");
   lines.push(`Subtotal: ${formatInr(params.subtotal)}`);
   lines.push(
-    `Shipping: ${params.shippingFee === 0 ? "FREE (Pan-India)" : formatInr(params.shippingFee)}`
+    `Estimated India shipping: ${params.shippingFee === 0 ? "₹0" : formatInr(params.shippingFee)}`
   );
   lines.push(`*Estimated Total: ${formatInr(params.total)}*`);
 
@@ -90,7 +92,7 @@ export function buildCartWhatsAppMessage(params: {
   if (params.internationalIntent) {
     lines.push("");
     lines.push(
-      "International Export Inquiry: Please confirm DHL/FedEx air shipping rates (2kg+ minimum recommended)."
+      "International export inquiry: Please confirm destination availability and shipping rates."
     );
   }
 
