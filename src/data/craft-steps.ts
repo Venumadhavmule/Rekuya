@@ -75,7 +75,7 @@ export const CRAFT_ACTS: readonly CraftActSpec[] = [
     shortTitle: "Jaggery & Nuts",
     title: "Bellam, Nuts & Ghee",
     description:
-      "Crumbled palm bellam, roasted cashews, almonds, and pistachios meet a second ghee pour.",
+      "Finely grated palm bellam and ghee-roasted cashew, almond & pistachio crumble meet a warm ghee drizzle.",
   },
   {
     stepNumber: 7,

@@ -15,13 +15,11 @@ interface CraftStageProps {
 }
 
 const STAGE_IMAGE_SIZES =
-  "(max-width: 767px) 94vw, (max-width: 1180px) 62vw, 720px";
+  "(max-width: 767px) 96vw, (max-width: 1180px) 62vw, 820px";
 
 /**
- * Centerpiece photorealistic + 3D human-craft theater synchronized across 8 steps:
- * Rising kunda -> Cloth batter sweep -> Fibrous lacy reku -> Hand peel ->
- * Base ghee brushed onto paper -> Bellam, dry fruits & ghee ->
- * Human layer/fold + live 3D spiral coil -> 1:1 placement into Slot #10.
+ * High-resolution 1600x1195 centerpiece theater across 8 continuous acts sharing
+ * one single Konaseema artisan woman, bamboo hearth, terracotta kunda, and teak banana-leaf station.
  */
 export function CraftStage({
   frameRef,
@@ -36,31 +34,32 @@ export function CraftStage({
     <div ref={frameRef} className={styles.stageFrame} data-craft-stage-frame>
       <div className={styles.emberHalo} aria-hidden="true" />
       <div ref={stageRef} className={styles.stage} aria-hidden="true">
-        {/* 01: Heated clay kunda over crackling woodfire */}
+        {/* 01: Heated clay kunda over woodfire embers + living ember glow */}
         <div className={styles.stageLayer} data-craft-kunda>
           <Image
-            src={assetUrl("/images/landing/kunda-fire.webp")}
+            src={assetUrl("/images/craft/act1-kunda-fire.webp")}
             alt=""
             fill
             priority
             sizes={STAGE_IMAGE_SIZES}
             className={styles.stagePhoto}
           />
+          <div className={styles.firePulse} data-craft-fire-pulse />
         </div>
 
-        {/* 02: Artisan sweeping cotton batter cloth over the hot dome */}
+        {/* 02: Same woman & kunda sweeping soaked cotton cloth + kinetic wipe gleam */}
         <div className={styles.stageLayer} data-craft-spread>
           <Image
-            src={assetUrl("/images/landing/kunda-wipe.webp")}
+            src={assetUrl("/images/craft/act2-cloth-wipe.webp")}
             alt=""
             fill
             sizes={STAGE_IMAGE_SIZES}
             className={styles.stagePhoto}
           />
-          <div className={styles.hearthGlow} />
+          <div className={styles.wipeTrail} data-craft-wipe-trail />
         </div>
 
-        {/* 03: Batter flashing into translucent fibrous gossamer reku lace */}
+        {/* 03: Same kunda transforming into gossamer white fibrous reku + rising steam veil */}
         <div className={styles.stageLayer} data-craft-fibre>
           <Image
             src={assetUrl("/images/craft/act3-reku-fibre.webp")}
@@ -69,21 +68,23 @@ export function CraftStage({
             sizes={STAGE_IMAGE_SIZES}
             className={styles.stagePhoto}
           />
-          <div className={styles.fibreShimmer} />
+          <div className={styles.steamPlume} data-craft-steam />
+          <div className={styles.fibreShimmer} data-craft-fibre-shimmer />
         </div>
 
-        {/* 04: Artisan peeling the warm gossamer reku gently by hand */}
+        {/* 04: Same artisan woman peeling crisp lacy sheet off the terracotta dome */}
         <div className={styles.stageLayer} data-craft-peel>
           <Image
-            src={assetUrl("/images/landing/sheet-peel.webp")}
+            src={assetUrl("/images/craft/act4-kunda-peel.webp")}
             alt=""
             fill
             sizes={STAGE_IMAGE_SIZES}
             className={styles.stagePhoto}
           />
+          <div className={styles.peelGlint} data-craft-peel-glint />
         </div>
 
-        {/* 05: Pure cow ghee brushed across the bare base paper sheet */}
+        {/* 05: Same teak banana-leaf station coating melted cow ghee onto bare paper sheet */}
         <div className={styles.stageLayer} data-craft-ghee-base>
           <Image
             src={assetUrl("/images/craft/act5-ghee-base.webp")}
@@ -92,12 +93,13 @@ export function CraftStage({
             sizes={STAGE_IMAGE_SIZES}
             className={styles.stagePhoto}
           />
+          <div className={styles.baseSheen} data-craft-base-sheen />
         </div>
 
-        {/* 06: Crumbled bellam jaggery, chopped nuts & golden cow ghee drizzle */}
+        {/* 06: Same prep table drizzling warm cow ghee over bellam jaggery & roasted nuts */}
         <div className={styles.stageLayer} data-craft-filling>
           <Image
-            src={assetUrl("/images/landing/ghee-macro.webp")}
+            src={assetUrl("/images/craft/act6-filling-pour.webp")}
             alt=""
             fill
             sizes={STAGE_IMAGE_SIZES}
@@ -106,7 +108,7 @@ export function CraftStage({
           <div className={styles.gheeSheen} data-craft-ghee-sheen />
         </div>
 
-        {/* 07A: Artisan hands placing the second sheet & tucking side hems */}
+        {/* 07A: Same artisan layering second reku & tucking edges by hand */}
         <div className={styles.stageLayer} data-craft-human-fold>
           <Image
             src={assetUrl("/images/craft/act7-human-fold-roll.webp")}
@@ -117,7 +119,7 @@ export function CraftStage({
           />
         </div>
 
-        {/* 07B: Smoked wood slate + live Three.js continuous Archimedean roll */}
+        {/* 07B: Smoked teak backdrop + live Three.js Archimedean spiral hand-roll */}
         <div className={styles.slate} data-craft-slate />
         <div className={styles.stage3d} data-craft-3d>
           {!webglFallback ? (
@@ -138,10 +140,10 @@ export function CraftStage({
           )}
         </div>
 
-        {/* 08: Signature 10-roll keepsake box with glowing Slot #10 */}
+        {/* 08: High-res signature 10-roll keepsake box with glowing Slot #10 */}
         <div className={styles.box} data-craft-box>
           <Image
-            src={assetUrl("/images/landing/open-box.webp")}
+            src={assetUrl("/images/craft/act8-open-box.webp")}
             alt=""
             fill
             sizes={STAGE_IMAGE_SIZES}
@@ -154,20 +156,20 @@ export function CraftStage({
           </div>
         </div>
 
-        {/* Uniform roll photo handing off 1:1 from 3D coil straight into Slot #10 */}
+        {/* Uniform roll photo handing off 1:1 from 3D coil directly into Slot #10 */}
         <div className={styles.rollAnchor}>
           <div className={styles.roll} data-craft-roll>
             <Image
               src={assetUrl("/images/craft/roll-slot10-real.png")}
               alt=""
               fill
-              sizes="140px"
+              sizes="160px"
               className={styles.rollPhoto}
             />
           </div>
         </div>
 
-        {/* Subtle perimeter vignette so theater melts naturally into the espresso background */}
+        {/* Subtle perimeter vignette so cinema stage settles naturally into hearth espresso backdrop */}
         <div className={styles.stageVignette} />
       </div>
     </div>

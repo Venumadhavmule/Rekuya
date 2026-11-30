@@ -22,9 +22,9 @@
 }
 
 .inner {
-  width: min(100% - 3.5rem, 1380px);
+  width: min(100% - 2.5rem, 1440px);
   margin-inline: auto;
-  padding-block: clamp(5.1rem, 9svh, 6rem) clamp(1.2rem, 3svh, 2.2rem);
+  padding-block: clamp(4.7rem, 7.6svh, 5.3rem) clamp(0.9rem, 2.2svh, 1.5rem);
 }
 
 .topline {
@@ -33,8 +33,8 @@
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
   border-bottom: 1px solid var(--craft-line);
-  padding-bottom: 0.55rem;
-  margin-bottom: clamp(1rem, 2.4svh, 1.75rem);
+  padding-bottom: 0.5rem;
+  margin-bottom: clamp(0.75rem, 1.8svh, 1.25rem);
 }
 
 .toplineLead {
@@ -84,9 +84,9 @@
    ============================================================================ */
 .theaterGrid {
   display: grid;
-  grid-template-columns: minmax(195px, 1fr) minmax(360px, min(48vw, 660px)) minmax(195px, 1fr);
+  grid-template-columns: minmax(175px, 0.84fr) minmax(520px, min(58vw, 84svh)) minmax(175px, 0.84fr);
   align-items: center;
-  column-gap: clamp(1.2rem, 2.5vw, 2.8rem);
+  column-gap: clamp(1.1rem, 2.2vw, 2.5rem);
 }
 
 .railLeft,
@@ -273,14 +273,14 @@
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 1200 / 896;
-  width: min(100%, 66svh);
+  width: min(100%, 82svh);
   margin-inline: auto;
-  border-radius: 1.15rem;
+  border-radius: 1.25rem;
   background: #1b110d;
-  border: 1px solid #edbd722b;
+  border: 1px solid #edbd7230;
   box-shadow:
-    0 1.8rem 4.2rem #080403cc,
-    inset 0 0 0 1px #ffffff08;
+    0 2.2rem 5rem #070302d9,
+    inset 0 0 0 1px #ffffff0a;
 }
 
 .stageLayer,
@@ -303,6 +303,7 @@
 .stagePhoto,
 .boxPhoto {
   object-fit: cover;
+  will-change: transform;
 }
 
 .stagePhoto {
@@ -313,33 +314,93 @@
   object-position: center center;
 }
 
-.hearthGlow {
+.firePulse {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 62%, #ffb96420 0%, transparent 62%);
-  pointer-events: none;
-}
-
-.fibreShimmer {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 45%, #ffffff1c 0%, #edbd7210 42%, transparent 72%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-
-.gheeSheen {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    112deg,
-    transparent 24%,
-    #ffe39b48 48%,
-    #fff4d424 54%,
+  inset: 38% 10% -8%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 82%,
+    #ff842838 0%,
+    #ff5c1a1c 45%,
     transparent 74%
   );
   mix-blend-mode: screen;
   pointer-events: none;
+}
+
+.wipeTrail,
+.peelGlint,
+.baseSheen,
+.gheeSheen,
+.fibreShimmer {
+  position: absolute;
+  inset: -30%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 42% 40% at 50% 50%, #000 30%, transparent 72%);
+  mask-image: radial-gradient(ellipse 42% 40% at 50% 50%, #000 30%, transparent 72%);
+}
+
+.wipeTrail {
+  background: linear-gradient(
+    108deg,
+    transparent 26%,
+    #fff3dc32 48%,
+    #f2bc641c 56%,
+    transparent 74%
+  );
+}
+
+.steamPlume {
+  position: absolute;
+  inset: -24% 8% 12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 58%,
+    #ffffff26 0%,
+    #f9ebdc10 46%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.fibreShimmer {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    #ffffff2a 48%,
+    #ffe5b01c 56%,
+    transparent 72%
+  );
+}
+
+.peelGlint {
+  background: linear-gradient(
+    168deg,
+    transparent 28%,
+    #fff4de2a 48%,
+    transparent 70%
+  );
+}
+
+.baseSheen {
+  background: linear-gradient(
+    118deg,
+    transparent 30%,
+    #ffe39b2e 48%,
+    transparent 70%
+  );
+}
+
+.gheeSheen {
+  background: linear-gradient(
+    112deg,
+    transparent 28%,
+    #ffe39b3a 48%,
+    #fff4d41e 56%,
+    transparent 72%
+  );
 }
 
 .slate {
@@ -437,8 +498,8 @@
    CENTER FOOTER PROGRESS RAIL & CTA
    ============================================================================ */
 .stageFooter {
-  max-width: min(100%, 66svh);
-  margin: clamp(0.85rem, 2svh, 1.35rem) auto 0;
+  max-width: min(100%, 82svh);
+  margin: clamp(0.65rem, 1.5svh, 1.05rem) auto 0;
   text-align: center;
 }
 

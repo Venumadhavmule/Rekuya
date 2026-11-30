@@ -57,10 +57,16 @@ export function CraftSequenceSection() {
         const find = gsap.utils.selector(stage);
 
         const kunda = find("[data-craft-kunda]");
+        const firePulse = find("[data-craft-fire-pulse]");
         const spread = find("[data-craft-spread]");
+        const wipeTrail = find("[data-craft-wipe-trail]");
         const fibre = find("[data-craft-fibre]");
+        const steam = find("[data-craft-steam]");
+        const fibreShimmer = find("[data-craft-fibre-shimmer]");
         const peel = find("[data-craft-peel]");
+        const peelGlint = find("[data-craft-peel-glint]");
         const gheeBase = find("[data-craft-ghee-base]");
+        const baseSheen = find("[data-craft-base-sheen]");
         const filling = find("[data-craft-filling]");
         const gheeSheen = find("[data-craft-ghee-sheen]");
         const humanFold = find("[data-craft-human-fold]");
@@ -75,11 +81,11 @@ export function CraftSequenceSection() {
 
         const roll3DState = { progress: 0 };
 
-        // Ensure pot physically rises from below while entering viewport on scroll
+        // Ensure pot physically rises majestically out of woodfire embers while scrolling into section
         if (!conditions?.reduced) {
           gsap.fromTo(
             frame,
-            { yPercent: 20, scale: 0.9, opacity: 0.4 },
+            { yPercent: 24, scale: 0.88, opacity: 0.35 },
             {
               yPercent: 0,
               scale: 1,
@@ -88,7 +94,7 @@ export function CraftSequenceSection() {
               scrollTrigger: {
                 id: "craft-stage-entry",
                 trigger: section,
-                start: "top 92%",
+                start: "top 94%",
                 end: "top 8%",
                 scrub: 0.25,
                 invalidateOnRefresh: true,
@@ -104,12 +110,23 @@ export function CraftSequenceSection() {
           [spread, fibre, peel, gheeBase, filling, humanFold, slate, stage3d, box, roll],
           { autoAlpha: 0 }
         );
-        gsap.set(kunda, { autoAlpha: 1, scale: 1.04 });
-        gsap.set([spread, fibre, peel, gheeBase, filling, humanFold], { scale: 1.04 });
-        gsap.set(gheeSheen, { xPercent: -45, autoAlpha: 0 });
+        gsap.set(kunda, { autoAlpha: 1, scale: 1.07 });
+        gsap.set(firePulse, { autoAlpha: 0.55, scale: 0.92 });
+        gsap.set(spread, { scale: 1.05, xPercent: -2.5 });
+        gsap.set(wipeTrail, { xPercent: -65, autoAlpha: 0 });
+        gsap.set(fibre, { scale: 1.04 });
+        gsap.set(steam, { yPercent: 18, scale: 0.92, autoAlpha: 0 });
+        gsap.set(fibreShimmer, { xPercent: -55, autoAlpha: 0 });
+        gsap.set(peel, { scale: 1.06, yPercent: 3 });
+        gsap.set(peelGlint, { yPercent: 45, autoAlpha: 0 });
+        gsap.set(gheeBase, { scale: 1.05, xPercent: 3 });
+        gsap.set(baseSheen, { xPercent: -55, autoAlpha: 0 });
+        gsap.set(filling, { scale: 1.06, yPercent: -2 });
+        gsap.set(gheeSheen, { xPercent: -55, yPercent: -15, autoAlpha: 0 });
+        gsap.set(humanFold, { scale: 1.05, yPercent: 2.5 });
         gsap.set(stage3d, { scale: 1, yPercent: 0 });
         gsap.set(box, { scale: 1.04 });
-        gsap.set(slot, { autoAlpha: 0.8 });
+        gsap.set(slot, { autoAlpha: 0.85 });
         // Centered horizontally at exact (50%, 47%) coordinate & width of finished 3D cylinder
         gsap.set(roll, { scale: 2.68, rotation: -90, xPercent: 0, yPercent: -35 });
         gsap.set(rail, { scaleX: 0 });
@@ -138,33 +155,44 @@ export function CraftSequenceSection() {
         CRAFT_ACTS.forEach((act, index) => timeline.addLabel(act.label, ACT_STARTS[index]));
 
         timeline
-          // 01: Warm inverted kunda settles into hearth glow
+          // 01: Warm inverted kunda pushes forward as embers pulse alive
           .to(kunda, { scale: 1, duration: 12, ease: SILK_EASE }, "kunda")
+          .to(firePulse, { autoAlpha: 1, scale: 1.12, duration: 6, ease: "sine.inOut" }, 1)
+          .to(firePulse, { autoAlpha: 0.6, scale: 0.96, duration: 6, ease: "sine.inOut" }, 7)
 
-          // 02: Artisan sweeps cotton cloth dipped in batter over the hot clay dome
-          .to(spread, { autoAlpha: 1, scale: 1, duration: 6.5, ease: SILK_EASE }, "spread")
+          // 02: Artisan glides cloth sweep across dome with kinetic sheen trail
+          .to(spread, { autoAlpha: 1, scale: 1, xPercent: 0, duration: 6.5, ease: SILK_EASE }, "spread")
+          .to(wipeTrail, { xPercent: 60, autoAlpha: 0.85, duration: 7.5, ease: "power1.inOut" }, 13)
+          .to(wipeTrail, { autoAlpha: 0, duration: 3 }, 20)
           .to(kunda, { autoAlpha: 0, duration: 5 }, 14)
 
-          // 03: Wet batter transforms visibly into lacy white fibrous reku on the same dome
+          // 03: Batter flashes into lacy white fibrous reku + steam plume rising cleanly
           .to(fibre, { autoAlpha: 1, scale: 1, duration: 6.5, ease: SILK_EASE }, "fibre")
+          .to(steam, { yPercent: -24, scale: 1.1, autoAlpha: 0.85, duration: 10, ease: "power1.out" }, 25.5)
+          .to(fibreShimmer, { xPercent: 55, autoAlpha: 0.9, duration: 7, ease: SILK_EASE }, 27.5)
+          .to([steam, fibreShimmer], { autoAlpha: 0, duration: 3 }, 35)
           .to(spread, { autoAlpha: 0, duration: 5 }, 27)
 
-          // 04: Artisan woman gently lifts the gossamer fibrous sheet off the kunda
-          .to(peel, { autoAlpha: 1, scale: 1, duration: 6.5, ease: SILK_EASE }, "peel")
+          // 04: Buoyant peel lift off the hot terracotta kunda dome
+          .to(peel, { autoAlpha: 1, scale: 1, yPercent: 0, duration: 6.5, ease: SILK_EASE }, "peel")
+          .to(peelGlint, { yPercent: -45, autoAlpha: 0.8, duration: 7.5, ease: "power1.out" }, 39.5)
+          .to(peelGlint, { autoAlpha: 0, duration: 3 }, 47)
           .to(fibre, { autoAlpha: 0, duration: 5 }, 40)
 
-          // 05: Base melted cow ghee coated onto the bare laid-out paper sheet
-          .to(gheeBase, { autoAlpha: 1, scale: 1, duration: 6.5, ease: SILK_EASE }, "ghee-base")
+          // 05: Pan cleanly onto teak banana-leaf station as base ghee brushes across sheet
+          .to(gheeBase, { autoAlpha: 1, scale: 1, xPercent: 0, duration: 6.5, ease: SILK_EASE }, "ghee-base")
+          .to(baseSheen, { xPercent: 55, autoAlpha: 0.85, duration: 7, ease: SILK_EASE }, 52.5)
+          .to(baseSheen, { autoAlpha: 0, duration: 3 }, 59.5)
           .to(peel, { autoAlpha: 0, duration: 5 }, 53)
 
-          // 06: Crumbled bellam jaggery, chopped dry fruits & rich ghee drizzle
-          .to(filling, { autoAlpha: 1, scale: 1, duration: 6, ease: SILK_EASE }, "filling")
+          // 06: Crumbled palm bellam, dry fruits & golden second cow ghee drizzle
+          .to(filling, { autoAlpha: 1, scale: 1, yPercent: 0, duration: 6, ease: SILK_EASE }, "filling")
           .to(gheeBase, { autoAlpha: 0, duration: 5 }, 65)
-          .to(gheeSheen, { xPercent: 40, autoAlpha: 0.75, duration: 7, ease: SILK_EASE }, 65)
-          .to(gheeSheen, { autoAlpha: 0, duration: 3 }, 72)
+          .to(gheeSheen, { xPercent: 45, yPercent: 15, autoAlpha: 0.85, duration: 7.5, ease: SILK_EASE }, 64.5)
+          .to(gheeSheen, { autoAlpha: 0, duration: 3 }, 71.5)
 
-          // 07: Artisan hands layer second reku & tuck hems -> seamless 3D spiral coil (linear scrub!)
-          .to(humanFold, { autoAlpha: 1, scale: 1, duration: 5, ease: SILK_EASE }, "layer-roll")
+          // 07: Artisan hands layer second reku & tuck -> live continuous 3D spiral coil
+          .to(humanFold, { autoAlpha: 1, scale: 1, yPercent: 0, duration: 5, ease: SILK_EASE }, "layer-roll")
           .to(filling, { autoAlpha: 0, duration: 4 }, 75)
           .to(humanFold, { autoAlpha: 0, duration: 2.5 }, 78.2)
           .to(slate, { autoAlpha: 1, duration: 2.5 }, 78)
