@@ -86,7 +86,9 @@
 }
 
 .stageLayer,
+.veilWrap,
 .slate,
+.stage3d,
 .box {
   position: absolute;
   inset: 0;
@@ -94,15 +96,9 @@
 
 .stageLayer:not(:first-child),
 .stageLayer .stageLayer,
+.veilWrap,
 .slate,
-.workspace,
-.ghee,
-.secondGhee,
-.grain,
-.nut,
-.innerSheet,
-.leftFold,
-.rightFold,
+.stage3d,
 .box,
 .roll {
   visibility: hidden;
@@ -117,141 +113,85 @@
   object-position: center 57%;
 }
 
+.boxPhoto {
+  object-position: center center;
+}
+
+.hearthGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 58%, #ffb96424 0%, transparent 62%);
+  pointer-events: none;
+}
+
+.gheeSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    #ffe39b48 48%,
+    #fff4d424 54%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.veilWrap {
+  display: grid;
+  place-items: center;
+  padding: 2% 3%;
+  pointer-events: none;
+}
+
+.veilSheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  filter: drop-shadow(0 0.7rem 1.4rem #120b0790);
+  -webkit-mask-image: radial-gradient(ellipse 46% 43% at 50% 54%, #000 52%, transparent 92%);
+  mask-image: radial-gradient(ellipse 46% 43% at 50% 54%, #000 52%, transparent 92%);
+}
+
+.veilPhoto {
+  object-fit: cover;
+  opacity: 0.78;
+}
+
+.veilGlow {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    #ffe7b026 0%,
+    #f2ba6216 45%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
 .slate {
   background:
-    radial-gradient(ellipse at 48% 48%, #635044 0%, #30241d 63%, #1a1411 100%),
-    #30241d;
+    radial-gradient(ellipse at 50% 48%, #473225 0%, #261a14 58%, #160f0c 100%),
+    #261a14;
 }
 
 .slate::after {
   position: absolute;
   inset: 0;
   background-image:
-    repeating-linear-gradient(161deg, transparent 0 26px, #fee1b509 26px 27px, transparent 28px 49px),
+    repeating-linear-gradient(161deg, transparent 0 26px, #fee1b508 26px 27px, transparent 28px 49px),
     repeating-linear-gradient(13deg, transparent 0 17px, #07040021 17px 18px, transparent 20px 31px);
-  opacity: 0.55;
+  opacity: 0.5;
   content: "";
 }
 
-.workspace {
-  position: absolute;
-  top: 22%;
-  left: 15%;
-  width: 70%;
-  height: 56%;
-  perspective: 56rem;
-  transform-style: preserve-3d;
-}
-
-.sheetBed,
-.riceSheet,
-.innerSheet,
-.fill {
-  position: absolute;
-  inset: 0;
-}
-
-.sheetBed {
-  filter: drop-shadow(0 0.65rem 0.6rem #160e0ca0);
-}
-
-.riceSheet,
-.innerSheet,
-.leftFold,
-.rightFold {
-  background:
-    linear-gradient(118deg, #fff4dc10 20%, #e9be7f27 70%, #ad76494d),
-    var(--sheet-texture) center / 100% 100%;
-}
-
-.riceSheet,
-.innerSheet {
-  clip-path: polygon(0 4%, 9% 2%, 23% 3%, 53% 0, 73% 2%, 96% 0, 100% 6%, 98% 40%, 100% 69%, 97% 97%, 86% 98%, 75% 96%, 51% 100%, 29% 98%, 6% 100%, 0 95%, 2% 63%, 0 50%, 1% 20%);
-}
-
-.innerSheet {
-  inset: 4% 3%;
-  transform-origin: center bottom;
-  box-shadow: inset 0 0 1.2rem #fff4cdef;
-}
-
-.ghee,
-.secondGhee {
-  position: absolute;
-  top: 31%;
-  right: 17%;
-  bottom: 34%;
-  left: 16%;
-  border-radius: 43% 43% 37% 40%;
-  background:
-    linear-gradient(12deg, #d98d2050, #ffdb7970 35%, #f9b63751 67%, #f7d4833d),
-    var(--ghee-texture) 49% 47% / 390% auto;
-  box-shadow: inset 0 2px 0 #ffe4aab7, 0 0.13rem 0.35rem #b7712a4a;
-  transform: rotate(3deg);
-}
-
-.secondGhee {
-  top: 34%;
-  right: 32%;
-  bottom: 42%;
-  left: 23%;
-  background: linear-gradient(5deg, #d9973980, #ffdd9599 55%, #d9973920);
-}
-
-.grain,
-.nut {
-  position: absolute;
-  display: block;
-  aspect-ratio: 1.4;
-  box-shadow: 0 1px 1px #663f2190;
-  border-radius: 49% 23% 37% 31%;
-  background: radial-gradient(ellipse at 26% 23%, #e5ac6a, #a56132 60%, #743d1b 94%);
-}
-
-.grain::after {
-  position: absolute;
-  top: 60%;
-  left: 100%;
-  width: 48%;
-  height: 67%;
-  border-radius: 36% 28% 33% 62%;
-  background: #a86b38;
-  box-shadow: 1px 1px 1px #6e422b8a;
-  content: "";
-}
-
-.nut {
-  aspect-ratio: 1.65;
-  box-shadow: inset 0 -1px 1px #956b29aa, 0 2px 2px #69422187;
-  background: linear-gradient(143deg, #faf0ca 19%, #dbad75 85%);
-}
-
-.nut[data-tone="1"] {
-  background: linear-gradient(143deg, #eacb91 20%, #a0562b 85%);
-}
-
-.nut[data-tone="2"] {
-  background: linear-gradient(143deg, #d0d287 22%, #738644 85%);
-}
-
-.leftFold,
-.rightFold {
-  position: absolute;
-  inset-block: 2%;
-  width: 16%;
-  box-shadow: 0.18rem 0.15rem 0.3rem #6d482c55;
-  border-radius: 5% 3% 3% 4%;
-  backface-visibility: visible;
-}
-
-.leftFold {
-  left: 0;
-  transform-origin: right center;
-}
-
-.rightFold {
-  right: 0;
-  transform-origin: left center;
+.stage3d {
+  pointer-events: none;
 }
 
 .box {
@@ -308,7 +248,7 @@
   filter: drop-shadow(0 0.25rem 0.26rem #170c08aa);
 }
 
-.roll .boxPhoto {
+.rollPhoto {
   object-fit: contain;
 }
 

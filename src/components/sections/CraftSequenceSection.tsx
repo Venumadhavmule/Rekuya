@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { CRAFT_ACTS } from "@/data/craft-steps";
 import { gsap, ScrollTrigger, SILK_EASE, useGSAP } from "@/lib/gsap";
@@ -8,7 +8,7 @@ import { CraftStage } from "./CraftStage";
 import styles from "./CraftSequenceSection.module.css";
 
 const ACT_STARTS = [0, 16, 32, 50, 65, 82] as const;
-const ACT_STILLS = [12, 24, 46, 59, 78, 100] as const;
+const ACT_STILLS = [12, 24, 46, 59, 73, 100] as const;
 
 export function CraftSequenceSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -17,7 +17,19 @@ export function CraftSequenceSection() {
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const stepRef = useRef(0);
+  const roll3DProgressRef = useRef(0);
+  const roll3DActiveRef = useRef(false);
+  const render3DFnRef = useRef<(() => void) | null>(null);
+  const [webglFallback, setWebglFallback] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
+
+  const handleRegister3DRender = useCallback((fn: () => void) => {
+    render3DFnRef.current = fn;
+  }, []);
+
+  const handleWebglFallback = useCallback(() => {
+    setWebglFallback(true);
+  }, []);
 
   const { contextSafe } = useGSAP(() => {
     const pin = pinRef.current;
@@ -40,16 +52,12 @@ export function CraftSequenceSection() {
         const kunda = find("[data-craft-kunda]");
         const wipe = find("[data-craft-wipe]");
         const peel = find("[data-craft-peel]");
+        const fill = find("[data-craft-fill]");
+        const gheeSheen = find("[data-craft-ghee-sheen]");
+        const veil = find("[data-craft-veil]");
+        const veilGlow = find("[data-craft-veil-glow]");
         const slate = find("[data-craft-slate]");
-        const workspace = find("[data-craft-workspace]");
-        const bed = find("[data-craft-bed]");
-        const ghee = find("[data-craft-ghee]");
-        const bellam = find("[data-craft-bellam]");
-        const nuts = find("[data-craft-nut]");
-        const innerSheet = find("[data-craft-inner-sheet]");
-        const secondGhee = find("[data-craft-second-ghee]");
-        const secondNuts = find("[data-craft-second-nut]");
-        const flaps = find("[data-craft-fold]");
+        const stage3d = find("[data-craft-3d]");
         const box = find("[data-craft-box]");
         const slot = find("[data-craft-slot]");
         const roll = find("[data-craft-roll]");
@@ -57,20 +65,21 @@ export function CraftSequenceSection() {
         const order = pin.querySelector("[data-craft-order]");
         const hint = pin.querySelector("[data-craft-hint]");
 
-        gsap.set([wipe, peel, slate, workspace, ghee, bellam, nuts, innerSheet,
-          secondGhee, secondNuts, flaps, box, roll], { autoAlpha: 0 });
-        gsap.set(kunda, { autoAlpha: 1, scale: 1.035 });
-        gsap.set(wipe, { clipPath: "inset(0 100% 0 0)" });
-        gsap.set(peel, { scale: 1.06 });
-        gsap.set(workspace, { xPercent: -13, yPercent: -22, rotation: -17, scale: 0.66 });
-        gsap.set(bed, { clipPath: "inset(0 -2% 0 -2%)" });
-        gsap.set([ghee, secondGhee], { scaleX: 0.04, transformOrigin: "left center" });
-        gsap.set([bellam, nuts, secondNuts], { y: -12, scale: 0.5 });
-        gsap.set(innerSheet, { yPercent: -18, rotationX: 18 });
-        gsap.set(flaps, { rotationY: 0 });
-        gsap.set(box, { scale: 1.05 });
-        gsap.set(slot, { autoAlpha: 0.75 });
-        gsap.set(roll, { scaleX: 0.46, scaleY: 2.25, rotation: -98, xPercent: 0, yPercent: 0 });
+        const roll3DState = { progress: 0 };
+
+        gsap.set([wipe, peel, fill, veil, slate, stage3d, box, roll], { autoAlpha: 0 });
+        gsap.set(kunda, { autoAlpha: 1, scale: 1.04 });
+        gsap.set(wipe, { scale: 1.03 });
+        gsap.set(peel, { scale: 1.05 });
+        gsap.set(fill, { scale: 1.06 });
+        gsap.set(gheeSheen, { xPercent: -45, autoAlpha: 0 });
+        gsap.set(veil, { yPercent: -6, scale: 1.06 });
+        gsap.set(veilGlow, { scale: 0.85, autoAlpha: 0 });
+        gsap.set(stage3d, { scale: 0.98, yPercent: 6 });
+        gsap.set(box, { scale: 1.04 });
+        gsap.set(slot, { autoAlpha: 0.8 });
+        // Horizontal rolled presentation matching WebGL finish before rotating upright into Slot #10
+        gsap.set(roll, { scale: 1.55, rotation: -90, xPercent: -60, yPercent: -10 });
         gsap.set(rail, { scaleX: 0 });
         gsap.set(order, { autoAlpha: 0 });
         gsap.set(hint, { autoAlpha: 1 });
@@ -80,11 +89,16 @@ export function CraftSequenceSection() {
           defaults: { ease: "none" },
           onUpdate() {
             const time = this.time();
+            roll3DActiveRef.current = time >= 62 && time <= 84;
             let index = ACT_STARTS.length - 1;
             while (index > 0 && time < ACT_STARTS[index]) index--;
             if (stepRef.current !== index) {
               stepRef.current = index;
               setActiveStep(index);
+            }
+            if (roll3DActiveRef.current) {
+              roll3DProgressRef.current = roll3DState.progress;
+              render3DFnRef.current?.();
             }
           },
         });
@@ -92,42 +106,42 @@ export function CraftSequenceSection() {
         CRAFT_ACTS.forEach((act, index) => timeline.addLabel(act.label, ACT_STARTS[index]));
 
         timeline
-          .to(kunda, { scale: 1, duration: 15 }, "kunda")
-          .to(wipe, { autoAlpha: 1, duration: 1 }, 3)
-          .to(wipe, { clipPath: "inset(0 0% 0 0)", duration: 9, ease: SILK_EASE }, 3)
-          .to(peel, { autoAlpha: 1, scale: 1, duration: 6, ease: SILK_EASE }, "peel")
-          .to(kunda, { autoAlpha: 0, duration: 5 }, 18)
-          .to(slate, { autoAlpha: 1, duration: 6 }, 25)
-          .to(peel, { autoAlpha: 0, duration: 6 }, 25)
-          .to(workspace, { autoAlpha: 1, xPercent: 0, yPercent: 0, rotation: -8,
-            scale: 1, duration: 7, ease: SILK_EASE }, 25)
-          .to(ghee, { autoAlpha: 0.86, scaleX: 1, duration: 5, ease: SILK_EASE }, "fill")
-          .to(bellam, { autoAlpha: 1, y: 0, scale: 1, duration: 3,
-            stagger: { amount: 2.5, from: "start" }, ease: "power2.out" }, 37)
-          .to(nuts, { autoAlpha: 1, y: 0, scale: 1, duration: 3,
-            stagger: { amount: 3.5, from: "start" }, ease: "power2.out" }, 43)
-          .to(innerSheet, { autoAlpha: 0.57, yPercent: 0, rotationX: 0,
-            duration: 5, ease: SILK_EASE }, "layer")
-          .to(secondGhee, { autoAlpha: 0.8, scaleX: 1, duration: 3, ease: SILK_EASE }, 55)
-          .to(secondNuts, { autoAlpha: 1, y: 0, scale: 1, duration: 2.5,
-            stagger: { amount: 2 }, ease: "power2.out" }, 59)
-          .to(flaps, { autoAlpha: 1, duration: 1.6 }, 64)
-          .to(flaps, { rotationY: (index: number) => index === 0 ? -173 : 173,
-            duration: 5.5, stagger: 0.45, ease: "power2.inOut" }, "roll")
-          .to(bed, { clipPath: "inset(0 15% 0 15%)", duration: 5.5 }, "roll")
-          .set(roll, { xPercent: 38, yPercent: 82 }, 70)
-          .to(roll, { autoAlpha: 1, duration: 2 }, 70)
-          .to(bed, { clipPath: "inset(0 15% 100% 15%)", duration: 8, ease: "power2.inOut" }, 71)
-          .to(flaps, { autoAlpha: 0, duration: 5 }, 70)
-          .to(roll, { xPercent: -38, yPercent: -126, scaleX: 2.1,
-            duration: 8, ease: "power2.inOut" }, 71)
-          .to(workspace, { autoAlpha: 0, duration: 3 }, 77)
-          .to(box, { autoAlpha: 1, scale: 1, duration: 5, ease: SILK_EASE }, "box")
-          .to(slate, { autoAlpha: 0, duration: 5 }, "box")
+          // Act 1: Smooth hearth -> wiped earthen kunda crossfade (zero hard wipe chop)
+          .to(kunda, { scale: 1, duration: 15, ease: SILK_EASE }, "kunda")
+          .to(wipe, { autoAlpha: 1, scale: 1, duration: 9, ease: SILK_EASE }, 4)
+
+          // Act 2: First delicate paper sheet peeled off the dome
+          .to(peel, { autoAlpha: 1, scale: 1, duration: 7, ease: SILK_EASE }, "peel")
+          .to(kunda, { autoAlpha: 0, duration: 6 }, 17)
+
+          // Act 3: Authentic macro ghee drizzle + jaggery & dry fruits bed
+          .to(fill, { autoAlpha: 1, scale: 1, duration: 7, ease: SILK_EASE }, "fill")
+          .to(peel, { autoAlpha: 0, duration: 6 }, 33)
+          .to(gheeSheen, { xPercent: 40, autoAlpha: 0.85, duration: 8, ease: SILK_EASE }, 37)
+          .to(gheeSheen, { autoAlpha: 0, duration: 4 }, 46)
+
+          // Act 4: Translucent second sheet veil settling over the sugared bed
+          .to(fill, { opacity: 0.68, scale: 0.985, duration: 6, ease: SILK_EASE }, "layer")
+          .to(veil, { autoAlpha: 0.88, yPercent: 0, scale: 0.98, duration: 8, ease: SILK_EASE }, "layer")
+          .to(veilGlow, { scale: 1.02, autoAlpha: 0.45, duration: 6, ease: SILK_EASE }, 55)
+
+          // Act 5: Hand-folded hems & Archimedean spiral coil in live Three.js
+          .to([fill, veil], { autoAlpha: 0, duration: 5 }, "roll")
+          .to(slate, { autoAlpha: 1, duration: 5 }, "roll")
+          .to(stage3d, { autoAlpha: 1, scale: 1, duration: 4, ease: SILK_EASE }, "roll")
+          .to(roll3DState, { progress: 1, duration: 13, ease: SILK_EASE }, 66)
+
+          // Seamless handoff from 3D coiled roll -> crisp real studio roll photo at t=79..82
+          .to(roll, { autoAlpha: 1, duration: 2.5 }, 79)
+          .to(stage3d, { autoAlpha: 0, duration: 2.5 }, 80)
+
+          // Act 6: Open keepsake box reveal + uniform glide & rotation into Slot #10
+          .to(box, { autoAlpha: 1, scale: 1, duration: 6, ease: SILK_EASE }, "box")
+          .to(slate, { autoAlpha: 0, duration: 6 }, "box")
           .to(roll, {
-            // The roll is 7.4% × 25% of the image, so percentages stay aligned as it resizes.
-            xPercent: 24.6 / 7.4 * 100,
-            yPercent: 8.6 / 25 * 100,
+            // Slot #10 center (74.55%, 64.6%) vs rollAnchor center (50%, 56%), box ratio 1200/896
+            xPercent: (24.55 / 7.4) * 100,
+            yPercent: (8.6 / 25) * 100,
             rotation: 0,
             scale: 1,
             duration: 10,
@@ -135,7 +149,7 @@ export function CraftSequenceSection() {
           }, 86)
           .to(slot, { autoAlpha: 0, duration: 3 }, 94)
           .set(hint, { autoAlpha: 0 }, 96)
-          .to(order, { autoAlpha: 1, duration: 1 }, 96)
+          .to(order, { autoAlpha: 1, duration: 1.5 }, 96)
           .to(rail, { scaleX: 1, duration: 100 }, 0);
 
         timelineRef.current = timeline;
@@ -156,6 +170,11 @@ export function CraftSequenceSection() {
           });
         } else {
           timeline.time(ACT_STILLS[selected]);
+          if (ACT_STILLS[selected] >= 65 && ACT_STILLS[selected] <= 82) {
+            roll3DActiveRef.current = true;
+            roll3DProgressRef.current = roll3DState.progress;
+            render3DFnRef.current?.();
+          }
         }
 
         return () => {
@@ -209,7 +228,14 @@ export function CraftSequenceSection() {
           </div>
 
           <div className={styles.story}>
-            <CraftStage stageRef={stageRef} />
+            <CraftStage
+              stageRef={stageRef}
+              roll3DProgressRef={roll3DProgressRef}
+              roll3DActiveRef={roll3DActiveRef}
+              onRegister3DRender={handleRegister3DRender}
+              webglFallback={webglFallback}
+              onWebglFallback={handleWebglFallback}
+            />
 
             <div className={styles.reader}>
               <div className={styles.stepMeta}>
