@@ -1,7 +1,16 @@
 export interface CraftActSpec {
   stepNumber: number;
   code: string;
-  label: "kunda" | "peel" | "fill" | "layer" | "roll" | "box";
+  side: "left" | "right";
+  label:
+    | "kunda"
+    | "spread"
+    | "fibre"
+    | "peel"
+    | "ghee-base"
+    | "filling"
+    | "layer-roll"
+    | "box";
   shortTitle: string;
   title: string;
   description: string;
@@ -11,55 +20,81 @@ export const CRAFT_ACTS: readonly CraftActSpec[] = [
   {
     stepNumber: 1,
     code: "01",
+    side: "left",
     label: "kunda",
-    shortTitle: "The kunda",
-    title: "It starts with a clay pot.",
+    shortTitle: "Earthen Hearth",
+    title: "The Kunda Rises",
     description:
-      "An artisan sweeps a cloth dipped in rice batter over the curve of a hot, inverted earthen kunda. The coat sets as thin as paper.",
+      "An inverted clay pot warms steadily over crackling woodfire embers.",
   },
   {
     stepNumber: 2,
     code: "02",
-    label: "peel",
-    shortTitle: "The first sheet",
-    title: "Lift the reku.",
+    side: "left",
+    label: "spread",
+    shortTitle: "Cotton Cloth",
+    title: "Cloth Batter Sweep",
     description:
-      "As the edge lifts, the artisan peels the translucent rice sheet by hand and lays it flat. This first sheet is called a reku.",
+      "An artisan sweeps a cloth soaked in thin rice batter across the hot dome.",
   },
   {
     stepNumber: 3,
     code: "03",
-    label: "fill",
-    shortTitle: "Ghee, bellam & nuts",
-    title: "Ghee first. Then the filling.",
+    side: "left",
+    label: "fibre",
+    shortTitle: "Starch Lace",
+    title: "Fibrous Reku Forms",
     description:
-      "Warm ghee brushes across the bare sheet. Crumbled bellam jaggery follows, then chopped cashews, almonds and pistachios.",
+      "Heat flashes away moisture, spinning the batter into lacy white rice fibres.",
   },
   {
     stepNumber: 4,
     code: "04",
-    label: "layer",
-    shortTitle: "The second sheet",
-    title: "One more layer.",
+    side: "left",
+    label: "peel",
+    shortTitle: "Hand Lift",
+    title: "Peeling by Hand",
     description:
-      "A second translucent reku settles over the filling. A lighter touch of ghee and chopped nuts gives the finished roll its layered crunch.",
+      "Once the rim whispers free, the artisan lifts the warm paper sheet intact.",
   },
   {
     stepNumber: 5,
     code: "05",
-    label: "roll",
-    shortTitle: "The fold",
-    title: "Tuck, then roll.",
+    side: "right",
+    label: "ghee-base",
+    shortTitle: "First Coat",
+    title: "Ghee on the Base",
     description:
-      "The sides fold inward to hold the filling. The layered sheet rolls from the bottom edge into a tight poothareku.",
+      "Pure melted cow ghee is brushed lightly across the bare translucent sheet.",
   },
   {
     stepNumber: 6,
     code: "06",
-    label: "box",
-    shortTitle: "The tenth slot",
-    title: "Ten in the box.",
+    side: "right",
+    label: "filling",
+    shortTitle: "Jaggery & Nuts",
+    title: "Bellam, Nuts & Ghee",
     description:
-      "Nine rolls are already nestled in the Rekuya tray. The one you watched take shape settles into the final slot.",
+      "Crumbled palm bellam, roasted cashews, almonds, and pistachios meet a second ghee pour.",
+  },
+  {
+    stepNumber: 7,
+    code: "07",
+    side: "right",
+    label: "layer-roll",
+    shortTitle: "Second Reku",
+    title: "Layer, Tuck & Roll",
+    description:
+      "A second delicate sheet seals the bed as skilled fingers fold the hems and coil it tight.",
+  },
+  {
+    stepNumber: 8,
+    code: "08",
+    side: "right",
+    label: "box",
+    shortTitle: "Tenth Slot",
+    title: "Into the Keepsake Box",
+    description:
+      "The finished Poothareku takes its place as the tenth roll in our protective tray.",
   },
 ] as const;

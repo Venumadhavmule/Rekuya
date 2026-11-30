@@ -2,7 +2,7 @@ name: Deploy REKUYA to GitHub Pages
 
 on:
   push:
-    branches: ["main", "rekuya-landing-revamp"]
+    branches: ["main", "rekuya-landing-revamp", "rekuya-craft-centerpiece"]
   workflow_dispatch:
 
 permissions:
